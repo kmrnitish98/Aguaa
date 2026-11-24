@@ -33,6 +33,69 @@ const fadeUpVariant = {
   }),
 };
 
+const CITY_HUBS = [
+  {
+    city: 'Patna',
+    description: 'The capital hub of Bihar, connecting families across Mithilanchal, Magadh, and Bhojpur regions looking for qualified matrimonial alliances.',
+  },
+  {
+    city: 'Gaya',
+    description: 'Historic cultural centre in southern Bihar, connecting families across Magadh seeking traditional marriage biodata formats.',
+  },
+  {
+    city: 'Muzaffarpur',
+    description: 'Major commercial and education centre of North Bihar (Tirhut), popular for matrimonial connections across Darbhanga and Vaishali.',
+  },
+  {
+    city: 'Lucknow',
+    description: 'Capital of Uttar Pradesh, celebrated for cultured Awadhi traditions, connecting families seeking educated and professional matches.',
+  },
+  {
+    city: 'Varanasi',
+    description: 'Spiritual and cultural heartland of eastern UP, renowned for deep-rooted family traditions and regional matrimonial alliances.',
+  },
+  {
+    city: 'Ranchi',
+    description: 'Capital of Jharkhand and prominent education hub, connecting families across Ranchi, Dhanbad, Jamshedpur, and Bokaro.',
+  },
+];
+
+const EXPLORE_FAQS = [
+  {
+    question: 'What is Aguaa Explore?',
+    answer: 'Aguaa Explore is a matrimonial discovery directory where visitors can browse marriage biodatas that creators have chosen to make publicly visible. It allows families to discover potential alliances without compromising private contact information.',
+  },
+  {
+    question: 'Can I browse matrimonial biodata for free?',
+    answer: 'Yes, browsing publicly listed biodatas, searching by candidate name, and filtering by city or community on Aguaa Explore is completely free for all families.',
+  },
+  {
+    question: 'How can I search for biodata by location?',
+    answer: 'You can enter a city or state name (such as Patna, Lucknow, or Ranchi) directly in the search bar, or click on the Filters button to filter profiles by location.',
+  },
+  {
+    question: 'Can I create my own marriage biodata?',
+    answer: 'Yes, anyone can create a professional marriage biodata in 5 minutes using Aguaa. Choose from royal and modern templates, add your family and career details, and download a watermark-free A4 PDF.',
+  },
+  {
+    question: 'How is private biodata protected?',
+    answer: 'Aguaa protects your privacy. Contact details (phone number and email) are never publicly displayed on profile cards. Profile owners can toggle their biodata between Public and Private at any time from their dashboard.',
+  },
+];
+
+const EXPLORE_FAQ_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: EXPLORE_FAQS.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+
 const ExplorePage = () => {
   useSEO('/explore');
   const { currentUser } = useAuth();
@@ -290,11 +353,11 @@ const ExplorePage = () => {
           </h1>
 
           <p className="text-sm text-yellow-700/60 max-w-lg mx-auto mb-2 leading-relaxed">
-            Bihar, UP, Jharkhand ke verified matrimonial profiles browse kare — free mein.
+            Browse publicly shared matrimonial biodata profiles from Bihar, UP, and Jharkhand — free.
           </p>
 
           {/* Live count badge */}
-          {!loading && !error && (
+          {!loading && !error && totalProfiles > 0 && (
             <motion.p
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -587,15 +650,17 @@ const ExplorePage = () => {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="max-w-md mx-auto glass-card rounded-3xl p-8 border border-red-900/30 text-center"
+                className="max-w-lg mx-auto glass-card rounded-3xl p-6 sm:p-8 border border-yellow-800/30 text-center mb-10"
               >
-                <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-red-950/60 border border-red-800/40 flex items-center justify-center">
-                  <AlertTriangle className="w-7 h-7 text-red-400" />
+                <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-amber-950/60 border border-amber-800/40 flex items-center justify-center">
+                  <AlertTriangle className="w-6 h-6 text-amber-400" />
                 </div>
-                <p className="text-white font-medium mb-2 text-sm">Connection Failed</p>
-                <p className="text-gray-500 text-xs mb-6 leading-relaxed">{error}</p>
-                <Button variant="outline" size="sm" onClick={fetchBiodatas}>
-                  <RefreshCw className="w-4 h-4" />
+                <h3 className="text-white font-medium mb-2 text-base">Unable to Load Live Profiles</h3>
+                <p className="text-yellow-700/70 text-xs sm:text-sm mb-6 leading-relaxed">
+                  Live matrimonial profiles could not be loaded at this moment. You can browse our matrimonial directory below or try connecting again.
+                </p>
+                <Button variant="outline" size="sm" onClick={fetchBiodatas} className="border-yellow-800/40 text-yellow-500 hover:text-yellow-300">
+                  <RefreshCw className="w-4 h-4 mr-1.5" />
                   Try Again
                 </Button>
               </motion.div>
@@ -763,6 +828,73 @@ const ExplorePage = () => {
 
           </AnimatePresence>
         </div>
+
+        {/* ── Matrimonial Discovery Directory (Static SEO & Informational Section) ── */}
+        <div className="mt-16 border-t border-yellow-900/20 pt-12 space-y-8">
+          {/* City-Based Discovery */}
+          <section className="glass-card rounded-3xl p-6 sm:p-8 border border-yellow-800/30" aria-labelledby="city-discovery-heading">
+            <h2 id="city-discovery-heading" className="text-xl sm:text-2xl font-serif text-white mb-3 text-gradient-gold">
+              Explore Matrimonial Biodata by City
+            </h2>
+            <p className="text-sm text-yellow-700/70 mb-6 leading-relaxed max-w-3xl">
+              Families often prefer connecting with prospective matches from familiar cultural and regional backgrounds. Browse publicly listed biodatas filtered by prominent cities across Bihar, Uttar Pradesh, and Jharkhand:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {CITY_HUBS.map((hub) => (
+                <div key={hub.city} className="p-4 rounded-2xl bg-[#0f0500]/60 border border-yellow-800/20 hover:border-yellow-700/50 transition-colors">
+                  <h3 className="text-base font-medium text-yellow-400 mb-1">
+                    <Link to={`/explore?location=${encodeURIComponent(hub.city)}`} className="hover:underline flex items-center justify-between">
+                      <span>{hub.city}</span>
+                      <span className="text-xs text-yellow-600 font-normal">Browse &rarr;</span>
+                    </Link>
+                  </h3>
+                  <p className="text-xs text-yellow-700/60 leading-relaxed">
+                    {hub.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* How Explore Works */}
+          <section className="glass-card rounded-3xl p-6 sm:p-8 border border-yellow-800/30" aria-labelledby="how-explore-works-heading">
+            <h2 id="how-explore-works-heading" className="text-xl sm:text-2xl font-serif text-white mb-4 text-gradient-gold">
+              How Explore Works
+            </h2>
+            <ol className="space-y-3 text-sm text-yellow-700/70 list-decimal list-inside leading-relaxed">
+              <li><strong className="text-yellow-400/90">Browse Public Profiles:</strong> View publicly shared marriage biodatas created by individuals and families looking for marriage alliances.</li>
+              <li><strong className="text-yellow-400/90">Search by Keywords:</strong> Use the search bar to find biodatas by candidate name, native city, or state.</li>
+              <li><strong className="text-yellow-400/90">Apply Community &amp; Location Filters:</strong> Refine results using specific community (caste) and city filters to find relevant alliances.</li>
+              <li><strong className="text-yellow-400/90">View Permitted Public Details:</strong> Open any biodata card to view authorized public details like education, profession, family background, and preferences. Direct contact details remain protected for privacy.</li>
+              <li><strong className="text-yellow-400/90">Create Your Own Biodata:</strong> If you are looking for prospective matches, create your own beautiful, print-ready matrimonial biodata on Aguaa for free.</li>
+            </ol>
+          </section>
+
+          {/* Frequently Asked Questions */}
+          <section className="glass-card rounded-3xl p-6 sm:p-8 border border-yellow-800/30" aria-labelledby="faq-heading">
+            <h2 id="faq-heading" className="text-xl sm:text-2xl font-serif text-white mb-6 text-gradient-gold">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-4">
+              {EXPLORE_FAQS.map((faq, idx) => (
+                <div key={idx} className="pb-4 border-b border-yellow-900/20 last:border-b-0 last:pb-0">
+                  <h3 className="text-sm sm:text-base font-medium text-yellow-400/90 mb-1.5">
+                    {faq.question}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-yellow-700/60 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* JSON-LD Schema for FAQs */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(EXPLORE_FAQ_SCHEMA) }}
+        />
       </div>
     </div>
   );
