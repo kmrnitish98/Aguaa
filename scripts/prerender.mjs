@@ -19,6 +19,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import https from 'https';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +33,60 @@ if (!fs.existsSync(BASE_SHELL_PATH)) {
 }
 
 const baseShell = fs.readFileSync(BASE_SHELL_PATH, 'utf8');
+
+function fetchPublicBiodatas() {
+  return new Promise((resolve) => {
+    const req = https.get('https://aguaa-bkd.onrender.com/api/biodata/public?page=1&limit=12', { timeout: 8000 }, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        try {
+          const parsed = JSON.parse(data);
+          resolve(parsed.biodatas || []);
+        } catch {
+          resolve([]);
+        }
+      });
+    });
+    req.on('error', () => resolve([]));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve([]);
+    });
+  });
+}
+
+function calculateAge(dob) {
+  if (!dob) return null;
+  const match = String(dob).match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/) || String(dob).match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+  if (match) {
+    const isDmy = match[3] && match[3].length === 4;
+    const year = isDmy ? parseInt(match[3]) : parseInt(match[1]);
+    const month = (isDmy ? parseInt(match[2]) : parseInt(match[2])) - 1;
+    const day = isDmy ? parseInt(match[1]) : parseInt(match[3]);
+    const birth = new Date(year, month, day);
+    const now = new Date();
+    let age = now.getFullYear() - birth.getFullYear();
+    const m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+    return age >= 18 && age <= 100 ? age : null;
+  }
+  return null;
+}
+
+function slugify(name) {
+  return String(name || 'profile').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'profile';
+}
+
+function getProfileSlug(b) {
+  const name = slugify(b.personalInfo?.fullName);
+  const age = calculateAge(b.personalInfo?.dob);
+  const id = b.shortId || (b._id ? String(b._id).substring(0, 8) : 'profile');
+  return age ? `${name}-${age}-${id}` : `${name}-${id}`;
+}
+
+const publicBiodatas = await fetchPublicBiodatas();
+console.log(`[SSG] Fetched ${publicBiodatas.length} real public biodatas for Explore pre-rendering.`);
 
 // Header and Footer snippets for pre-rendered pages
 const PRE_HEADER = `
@@ -230,158 +285,50 @@ const ROUTES_CONFIG = [
     description: 'Browse publicly shared marriage biodata profiles on Aguaa. Search matrimonial profiles from Bihar, UP, and Jharkhand by name, city, and community.',
     canonical: 'https://www.myaguaa.in/explore',
     h1: 'Explore Marriage Biodata Profiles',
-    faqSchema: {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What is Aguaa Explore?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Aguaa Explore is a matrimonial discovery directory where visitors can browse marriage biodatas that creators have chosen to make publicly visible. It allows families to discover potential alliances without compromising private contact information.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I browse matrimonial biodata for free?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes, browsing publicly listed biodatas, searching by candidate name, and filtering by city or community on Aguaa Explore is completely free for all families.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'How can I search for biodata by location?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'You can enter a city or state name (such as Patna, Lucknow, or Ranchi) directly in the search bar, or click on the Filters button to filter profiles by location.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'Can I create my own marriage biodata?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Yes, anyone can create a professional marriage biodata in 5 minutes using Aguaa. Choose from royal and modern templates, add your family and career details, and download a watermark-free A4 PDF.'
-          }
-        },
-        {
-          '@type': 'Question',
-          name: 'How is private biodata protected?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Aguaa protects your privacy. Contact details (phone number and email) are never publicly displayed on profile cards. Profile owners can toggle their biodata between Public and Private at any time from their dashboard.'
-          }
-        }
-      ]
-    },
     content: `
-      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:850px; margin:0 auto 30px; line-height:1.6;">
-        Welcome to Aguaa Explore — a matrimonial discovery space for browsing publicly shared marriage biodatas created by families and individuals across Bihar, Uttar Pradesh, Jharkhand, and throughout India. Use the search and filter options to find prospective matrimonial alliances by location, education, and community, or create your own biodata to connect with compatible matches.
+      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px; line-height:1.6;">
+        Browse publicly shared matrimonial biodata profiles from Bihar, Uttar Pradesh, and Jharkhand. Connect with prospective life partners or create your own print-ready marriage biodata.
       </p>
-      <div style="text-align:center; margin-bottom:40px;">
-        <a href="/create" style="background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:12px 28px; text-decoration:none; font-weight:bold; border-radius:30px; display:inline-block; font-size:15px;">Create Your Biodata Free</a>
-      </div>
-      <section style="background:rgba(31,21,0,0.6); padding:28px; border-radius:16px; margin-bottom:28px; border:1px solid rgba(212,160,23,0.2);">
-        <h2 style="font-size:22px; color:#f0c040; margin-bottom:12px;">Explore Matrimonial Biodata by City</h2>
-        <p style="color:#d1c7b7; margin-bottom:20px; font-size:15px; line-height:1.6;">
-          Families often prefer connecting with prospective matches from familiar cultural and regional backgrounds. Browse publicly listed biodatas filtered by prominent cities across Bihar, Uttar Pradesh, and Jharkhand:
+
+      ${publicBiodatas.length > 0 ? `
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:20px; margin:32px 0;">
+        ${publicBiodatas.map((b) => {
+          const name = b.personalInfo?.fullName || 'Matrimonial Profile';
+          const city = b.personalInfo?.city || '';
+          const caste = b.personalInfo?.caste || '';
+          const occ = b.educationInfo?.occupation || b.educationInfo?.highestQualification || '';
+          const age = calculateAge(b.personalInfo?.dob);
+          const slug = getProfileSlug(b);
+          const photo = b.photoURL;
+          return `
+          <div style="background:rgba(20,8,0,0.85); border:1px solid rgba(212,160,23,0.3); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 20px rgba(0,0,0,0.4);">
+            ${photo ? `
+            <div style="width:100%; height:260px; overflow:hidden; background:#120700;">
+              <img src="${photo}" alt="${name}" width="300" height="260" loading="lazy" style="width:100%; height:100%; object-fit:cover;" />
+            </div>` : `
+            <div style="width:100%; height:200px; background:linear-gradient(135deg, #1f1000, #2d1800); display:flex; align-items:center; justify-content:center; color:#d4af37; font-size:24px; font-weight:bold;">
+              ${name.charAt(0)}
+            </div>`}
+            <div style="padding:18px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h2 style="font-size:18px; color:#f0c040; margin:0 0 6px 0; font-family:serif;">${name}${age ? `, ${age}` : ''}</h2>
+                <p style="font-size:13px; color:#c4b5a0; margin:0 0 4px 0;">${city}${caste ? ` • ${caste}` : ''}</p>
+                ${occ ? `<p style="font-size:13px; color:#e6d5bc; margin:0 0 14px 0; font-weight:500;">${occ}</p>` : ''}
+              </div>
+              <a href="/profile/${slug}" style="display:block; text-align:center; background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:9px 16px; border-radius:24px; font-weight:bold; font-size:13px; text-decoration:none;">View Full Biodata</a>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+
+      <div style="margin-top:40px; text-align:center; background:rgba(31,21,0,0.6); border:1px solid rgba(212,160,23,0.2); border-radius:20px; padding:32px 20px;">
+        <p style="color:#d4af37; font-size:12px; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Your Profile</p>
+        <h2 style="font-size:24px; color:#ffffff; margin:0 0 10px 0;">Don't see your match?</h2>
+        <p style="color:#9ca3af; font-size:14px; max-width:480px; margin:0 auto 20px; line-height:1.6;">
+          Create your own biodata and let the right person find you. Free, beautiful, print-ready.
         </p>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-top:16px;">
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Patna" style="color:#f0c040; text-decoration:underline;">Patna</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              The capital hub of Bihar, connecting families across Mithilanchal, Magadh, and Bhojpur regions looking for qualified matrimonial alliances.
-            </p>
-          </div>
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Gaya" style="color:#f0c040; text-decoration:underline;">Gaya</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              Historic cultural centre in southern Bihar, connecting families across Magadh seeking traditional marriage biodata formats.
-            </p>
-          </div>
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Muzaffarpur" style="color:#f0c040; text-decoration:underline;">Muzaffarpur</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              Major commercial and education centre of North Bihar (Tirhut), popular for matrimonial connections across Darbhanga and Vaishali.
-            </p>
-          </div>
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Lucknow" style="color:#f0c040; text-decoration:underline;">Lucknow</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              Capital of Uttar Pradesh, celebrated for cultured Awadhi traditions, connecting families seeking educated and professional matches.
-            </p>
-          </div>
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Varanasi" style="color:#f0c040; text-decoration:underline;">Varanasi</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              Spiritual and cultural heartland of eastern UP, renowned for deep-rooted family traditions and regional matrimonial alliances.
-            </p>
-          </div>
-          <div style="background:rgba(15,8,0,0.7); padding:16px; border-radius:10px; border:1px solid rgba(212,160,23,0.15);">
-            <h3 style="font-size:17px; color:#d4af37; margin-bottom:6px;">
-              <a href="/explore?location=Ranchi" style="color:#f0c040; text-decoration:underline;">Ranchi</a>
-            </h3>
-            <p style="font-size:13.5px; color:#bfae90; margin:0; line-height:1.5;">
-              Capital of Jharkhand and prominent education hub, connecting families across Ranchi, Dhanbad, Jamshedpur, and Bokaro.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section style="background:rgba(31,21,0,0.6); padding:28px; border-radius:16px; margin-bottom:28px; border:1px solid rgba(212,160,23,0.2);">
-        <h2 style="font-size:22px; color:#f0c040; margin-bottom:12px;">How Explore Works</h2>
-        <ol style="color:#d1c7b7; padding-left:20px; line-height:1.8; font-size:15px; margin:0;">
-          <li><strong>Browse Public Profiles:</strong> View publicly shared marriage biodatas created by individuals and families looking for marriage alliances.</li>
-          <li><strong>Search by Keywords:</strong> Use the search bar to find biodatas by candidate name, native city, or state.</li>
-          <li><strong>Apply Community &amp; Location Filters:</strong> Refine results using specific community (caste) and city filters to find relevant alliances.</li>
-          <li><strong>View Permitted Public Details:</strong> Open any biodata card to view authorized public details like education, profession, family background, and preferences. Direct contact details remain protected for privacy.</li>
-          <li><strong>Create Your Own Biodata:</strong> If you are looking for prospective matches, create your own beautiful, print-ready matrimonial biodata on Aguaa for free.</li>
-        </ol>
-      </section>
-      <section style="background:rgba(31,21,0,0.6); padding:28px; border-radius:16px; margin-bottom:28px; border:1px solid rgba(212,160,23,0.2);">
-        <h2 style="font-size:22px; color:#f0c040; margin-bottom:16px;">Frequently Asked Questions</h2>
-        <div style="margin-bottom:18px;">
-          <h3 style="font-size:17px; color:#e0d0b0; margin-bottom:6px;">What is Aguaa Explore?</h3>
-          <p style="color:#bfae90; font-size:14px; margin:0; line-height:1.6;">
-            Aguaa Explore is a matrimonial discovery directory where visitors can browse marriage biodatas that creators have chosen to make publicly visible. It allows families to discover potential alliances without compromising private contact information.
-          </p>
-        </div>
-        <div style="margin-bottom:18px;">
-          <h3 style="font-size:17px; color:#e0d0b0; margin-bottom:6px;">Can I browse matrimonial biodata for free?</h3>
-          <p style="color:#bfae90; font-size:14px; margin:0; line-height:1.6;">
-            Yes, browsing publicly listed biodatas, searching by candidate name, and filtering by city or community on Aguaa Explore is completely free for all families.
-          </p>
-        </div>
-        <div style="margin-bottom:18px;">
-          <h3 style="font-size:17px; color:#e0d0b0; margin-bottom:6px;">How can I search for biodata by location?</h3>
-          <p style="color:#bfae90; font-size:14px; margin:0; line-height:1.6;">
-            You can enter a city or state name (such as Patna, Lucknow, or Ranchi) directly in the search bar, or click on the Filters button to filter profiles by location.
-          </p>
-        </div>
-        <div style="margin-bottom:18px;">
-          <h3 style="font-size:17px; color:#e0d0b0; margin-bottom:6px;">Can I create my own marriage biodata?</h3>
-          <p style="color:#bfae90; font-size:14px; margin:0; line-height:1.6;">
-            Yes, anyone can create a professional marriage biodata in 5 minutes using Aguaa. Choose from royal and modern templates, add your family and career details, and download a watermark-free A4 PDF.
-          </p>
-        </div>
-        <div>
-          <h3 style="font-size:17px; color:#e0d0b0; margin-bottom:6px;">How is private biodata protected?</h3>
-          <p style="color:#bfae90; font-size:14px; margin:0; line-height:1.6;">
-            Aguaa protects your privacy. Contact details (phone number and email) are never publicly displayed on profile cards. Profile owners can toggle their biodata between Public and Private at any time from their dashboard.
-          </p>
-        </div>
-      </section>
+        <a href="/create" style="background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:12px 24px; text-decoration:none; font-weight:bold; border-radius:30px; display:inline-block; font-size:14px;">Create Your Biodata Free</a>
+      </div>
     `,
   },
   {
