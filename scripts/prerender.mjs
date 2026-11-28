@@ -7,7 +7,7 @@
  * Each generated HTML file contains:
  *  - Route-specific <title> (50-60 chars)
  *  - Route-specific <meta name="description"> (150-160 chars)
- *  - Canonical <link rel="canonical" href="https://www.myaguaa.in/...">
+ *  - Canonical <link rel="canonical" href="https://myaguaa.in/...">
  *  - OpenGraph & Twitter tags
  *  - Route-specific BreadcrumbList & FAQPage JSON-LD schema
  *  - Fully populated crawlable semantic HTML inside <div id="root">
@@ -34,24 +34,66 @@ if (!fs.existsSync(BASE_SHELL_PATH)) {
 
 const baseShell = fs.readFileSync(BASE_SHELL_PATH, 'utf8');
 
+function sanitizePublicBiodata(b) {
+  if (!b || typeof b !== 'object') return null;
+
+  // Clone preferences without contact details or private fields
+  const safePreferences = b.preferences ? { ...b.preferences } : {};
+  delete safePreferences.contactPhone;
+  delete safePreferences.contactEmail;
+  delete safePreferences.contactName;
+  delete safePreferences.phone;
+  delete safePreferences.email;
+
+  // Clone personalInfo without any direct phone/email if present
+  const safePersonalInfo = b.personalInfo ? { ...b.personalInfo } : {};
+  delete safePersonalInfo.phone;
+  delete safePersonalInfo.email;
+  delete safePersonalInfo.contactNumber;
+
+  return {
+    _id: b._id,
+    shortId: b.shortId,
+    templateId: b.templateId,
+    photoURL: b.photoURL || '',
+    photoPublicId: b.photoPublicId || '',
+    photos: Array.isArray(b.photos) ? b.photos : [],
+    personalInfo: safePersonalInfo,
+    educationInfo: b.educationInfo || {},
+    familyInfo: b.familyInfo || {},
+    preferences: safePreferences,
+    createdAt: b.createdAt,
+    updatedAt: b.updatedAt,
+  };
+}
+
 function fetchPublicBiodatas() {
   return new Promise((resolve) => {
-    const req = https.get('https://aguaa-bkd.onrender.com/api/biodata/public?page=1&limit=12', { timeout: 8000 }, (res) => {
+    // Increased timeout to 25s (25000ms) to accommodate Render cold start during builds
+    const req = https.get('https://aguaa-bkd.onrender.com/api/biodata/public?page=1&limit=12', { timeout: 25000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
         try {
           const parsed = JSON.parse(data);
-          resolve(parsed.biodatas || []);
+          const rawList = Array.isArray(parsed) ? parsed : (parsed.biodatas || parsed.data || []);
+          const sanitizedList = rawList.map(sanitizePublicBiodata).filter(Boolean);
+          const pagination = parsed.pagination || {
+            currentPage: 1,
+            totalPages: Math.ceil(sanitizedList.length / 12) || 1,
+            totalProfiles: parsed.total || sanitizedList.length,
+            limit: 12,
+          };
+          resolve({ biodatas: sanitizedList, pagination });
         } catch {
-          resolve([]);
+          resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } });
         }
       });
     });
-    req.on('error', () => resolve([]));
+    req.on('error', () => resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } }));
     req.on('timeout', () => {
       req.destroy();
-      resolve([]);
+      resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } });
     });
   });
 }
@@ -85,7 +127,7 @@ function getProfileSlug(b) {
   return age ? `${name}-${age}-${id}` : `${name}-${id}`;
 }
 
-const publicBiodatas = await fetchPublicBiodatas();
+const { biodatas: publicBiodatas, pagination: publicPagination } = await fetchPublicBiodatas();
 console.log(`[SSG] Fetched ${publicBiodatas.length} real public biodatas for Explore pre-rendering.`);
 
 // Header and Footer snippets for pre-rendered pages
@@ -110,7 +152,7 @@ const PRE_HEADER = `
 
 const PRE_FOOTER = `
 <footer style="background:#0a0500; border-top:1px solid rgba(212,160,23,0.2); padding:30px 20px; text-align:center; font-family:sans-serif; font-size:13px; color:#a89060; margin-top:50px;">
-  <p>© 2026 Aguaa (https://www.myaguaa.in) — Dil Se Rishta, Vishwas Se Shaadi. All rights reserved.</p>
+  <p>© 2026 Aguaa (https://myaguaa.in) — Dil Se Rishta, Vishwas Se Shaadi. All rights reserved.</p>
   <p>
     <a href="/" style="color:#d4af37; margin:0 8px;">Home</a> |
     <a href="/hindi-biodata-maker" style="color:#d4af37; margin:0 8px;">Hindi Biodata</a> |
@@ -131,7 +173,7 @@ const ROUTES_CONFIG = [
     path: 'hindi-biodata-maker',
     title: 'Hindi Biodata Maker | शादी के लिए बायोडाटा - Aguaa',
     description: 'Hindi mein shaadi ka biodata banaye. Free PDF download, traditional Devanagari templates with Gotra, Kundali & family details for Bihar, UP & Jharkhand families.',
-    canonical: 'https://www.myaguaa.in/hindi-biodata-maker',
+    canonical: 'https://myaguaa.in/hindi-biodata-maker',
     h1: 'Hindi Biodata Maker — शादी के लिए बायोडाटा बनाएं (Free PDF Download)',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -159,7 +201,7 @@ const ROUTES_CONFIG = [
     path: 'muslim-marriage-biodata',
     title: 'Muslim Marriage Biodata Maker | Nikah Biodata - Aguaa',
     description: 'Create Islamic marriage biodata online. Elegant templates with Bismillah, Maslak, family background & halal career details. Free PDF download & WhatsApp share.',
-    canonical: 'https://www.myaguaa.in/muslim-marriage-biodata',
+    canonical: 'https://myaguaa.in/muslim-marriage-biodata',
     h1: 'Muslim Marriage Biodata Maker — Islamic Nikah Biodata Format',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -187,7 +229,7 @@ const ROUTES_CONFIG = [
     path: 'biodata-format-for-marriage',
     title: 'Marriage Biodata Format for Boy & Girl | Free - Aguaa',
     description: 'Download marriage biodata formats for boy and girl. Complete sample biodatas with career, education, gotra & family details. Customize and download free A4 PDF.',
-    canonical: 'https://www.myaguaa.in/biodata-format-for-marriage',
+    canonical: 'https://myaguaa.in/biodata-format-for-marriage',
     h1: 'Marriage Biodata Format for Boy & Girl — Free Sample Templates',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -216,7 +258,7 @@ const ROUTES_CONFIG = [
     path: 'biodata-pdf-download',
     title: 'Free Marriage Biodata PDF Download | Shaadi CV - Aguaa',
     description: 'Download free marriage biodata PDF in high resolution. Print-ready A4 formats without watermarks. One-click instant sharing on WhatsApp. Create yours in 5 mins!',
-    canonical: 'https://www.myaguaa.in/biodata-pdf-download',
+    canonical: 'https://myaguaa.in/biodata-pdf-download',
     h1: 'Free Marriage Biodata PDF Download — Print-Ready A4 Quality',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -244,7 +286,7 @@ const ROUTES_CONFIG = [
     path: 'bihar-up-shaadi-biodata',
     title: 'Bihar & UP Shaadi Biodata Maker | Rishta CV - Aguaa',
     description: 'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Find verified matrimonial alliances.',
-    canonical: 'https://www.myaguaa.in/bihar-up-shaadi-biodata',
+    canonical: 'https://myaguaa.in/bihar-up-shaadi-biodata',
     h1: 'Bihar, UP & Jharkhand Shaadi Biodata Maker — Aguaa',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -267,7 +309,7 @@ const ROUTES_CONFIG = [
     path: 'about',
     title: 'About Aguaa — India\'s Trusted Marriage Mediator Platform',
     description: 'Learn about Aguaa — the word Aguaa means a traditional marriage mediator in Bihar/UP culture. India\'s trusted digital matrimonial platform for Bihar, UP & Jharkhand.',
-    canonical: 'https://www.myaguaa.in/about',
+    canonical: 'https://myaguaa.in/about',
     h1: 'About Aguaa — India\'s Trusted Marriage Mediator Platform',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -283,7 +325,7 @@ const ROUTES_CONFIG = [
     path: 'explore',
     title: 'Explore Marriage Biodata Profiles — Shaadi Rishta | Aguaa',
     description: 'Browse publicly shared marriage biodata profiles on Aguaa. Search matrimonial profiles from Bihar, UP, and Jharkhand by name, city, and community.',
-    canonical: 'https://www.myaguaa.in/explore',
+    canonical: 'https://myaguaa.in/explore',
     h1: 'Explore Marriage Biodata Profiles',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px; line-height:1.6;">
@@ -332,14 +374,33 @@ const ROUTES_CONFIG = [
     `,
   },
   {
+    path: 'templates',
+    title: 'Marriage Biodata Templates — Free & Premium Formats | Aguaa',
+    description: 'Browse official marriage biodata templates on Aguaa. Traditional royal gold, modern minimal, and elegant matrimonial formats for Hindu, Muslim, and North Indian families.',
+    canonical: 'https://myaguaa.in/templates',
+    h1: 'Handcrafted Marriage Biodata Templates',
+    content: `
+      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px; line-height:1.6;">
+        Choose from our royal, modern, and traditional matrimonial layouts. Designed specifically for marriages in Bihar, Uttar Pradesh, and Jharkhand with dignified A4 print formatting and instant WhatsApp sharing.
+      </p>
+      <div style="text-align:center; margin-bottom:40px;">
+        <a href="/create" style="background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:12px 24px; text-decoration:none; font-weight:bold; border-radius:30px; display:inline-block;">Create Free Biodata Now</a>
+      </div>
+      <section style="background:rgba(31,21,0,0.6); padding:24px; border-radius:12px; margin-bottom:24px; border:1px solid rgba(212,160,23,0.2);">
+        <h2 style="font-size:22px; color:#f0c040;">Official Matrimonial Template Collection</h2>
+        <p>Aguaa provides 5 official handcrafted templates: Aguaa Classic Royal, Royal Gold, Elegant Minimal, Floral Wedding, and Modern Premium. Every template is 100% free, watermark-free, and calibrated for standard A4 paper printing.</p>
+      </section>
+    `,
+  },
+  {
     path: 'gallery',
-    title: 'Biodata Template Gallery — Premium Shaadi Designs | Aguaa',
-    description: 'Browse Aguaa\'s gallery of premium marriage biodata templates. Traditional royal designs and modern layouts for Hindu, Muslim, and Sikh families from Bihar, UP & Jharkhand.',
-    canonical: 'https://www.myaguaa.in/gallery',
-    h1: 'Marriage Biodata Template Gallery — Traditional &amp; Modern Designs',
+    title: 'Wedding Photo Gallery & Matrimonial Inspirations | Aguaa',
+    description: 'Browse Aguaa\'s wedding photo gallery. Beautiful traditional Indian wedding photography, portraits, ceremonies, and matrimonial inspirations from Bihar, UP & Jharkhand.',
+    canonical: 'https://myaguaa.in/gallery',
+    h1: 'Wedding Photo Gallery &amp; Matrimonial Inspirations',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
-        Explore our curated collection of auspicious Ganesh Royal, Om Classic, Royal Maharaja, and Modern Minimalist biodata layouts.
+        Explore our curated collection of auspicious Indian wedding moments, portraits, ceremonies, and matrimonial photography inspirations.
       </p>
     `,
   },
@@ -347,7 +408,7 @@ const ROUTES_CONFIG = [
     path: 'pricing',
     title: 'Pricing Plans — Free & Premium Biodata | Aguaa',
     description: 'Create your marriage biodata for free on Aguaa. Upgrade to premium for exclusive templates, PDF downloads, and advanced privacy controls. Best value matrimonial plans.',
-    canonical: 'https://www.myaguaa.in/pricing',
+    canonical: 'https://myaguaa.in/pricing',
     h1: 'Aguaa Pricing Plans — Free &amp; Premium Matrimonial Value',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -359,7 +420,7 @@ const ROUTES_CONFIG = [
     path: 'contact',
     title: 'Contact Aguaa — Matrimonial Support | Reach Us',
     description: 'Get in touch with Aguaa for matrimonial support. We help families in Bihar, UP, Jharkhand find the perfect rishta. Contact us via WhatsApp, email or our contact form.',
-    canonical: 'https://www.myaguaa.in/contact',
+    canonical: 'https://myaguaa.in/contact',
     h1: 'Contact Aguaa Matrimonial Support',
     content: `
       <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
@@ -371,7 +432,7 @@ const ROUTES_CONFIG = [
     path: 'privacy',
     title: 'Privacy Policy — Aguaa | Your Data is Safe',
     description: 'Aguaa privacy policy. We protect your personal information with bank-grade encryption. Learn how we handle your matrimonial data and biodata information.',
-    canonical: 'https://www.myaguaa.in/privacy',
+    canonical: 'https://myaguaa.in/privacy',
     h1: 'Aguaa Privacy Policy',
     content: `
       <p style="font-size:16px; color:#e0d0b0; max-width:800px; margin:0 auto 30px;">
@@ -383,7 +444,7 @@ const ROUTES_CONFIG = [
     path: 'terms',
     title: 'Terms of Service — Aguaa | Usage Guidelines',
     description: 'Aguaa\'s terms of service for using India\'s trusted marriage biodata platform. Read our usage guidelines and policies.',
-    canonical: 'https://www.myaguaa.in/terms',
+    canonical: 'https://myaguaa.in/terms',
     h1: 'Aguaa Terms of Service',
     content: `
       <p style="font-size:16px; color:#e0d0b0; max-width:800px; margin:0 auto 30px;">
@@ -395,7 +456,7 @@ const ROUTES_CONFIG = [
     path: 'refund',
     title: 'Refund Policy — Aguaa | Fair & Transparent',
     description: 'Aguaa\'s refund policy for premium matrimonial services. We offer fair and transparent refunds.',
-    canonical: 'https://www.myaguaa.in/refund',
+    canonical: 'https://myaguaa.in/refund',
     h1: 'Aguaa Refund Policy',
     content: `
       <p style="font-size:16px; color:#e0d0b0; max-width:800px; margin:0 auto 30px;">
@@ -436,6 +497,20 @@ for (const cfg of ROUTES_CONFIG) {
     } else {
       html = html.replace('</head>', `  ${schemaTag}\n</head>`);
     }
+  }
+
+  // 5c. Inject preloaded explore JSON for client hydration & Googlebot resilience
+  if (cfg.path === 'explore') {
+    const safeInitialDataJson = JSON.stringify({
+      biodatas: publicBiodatas,
+      pagination: publicPagination,
+    })
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026');
+
+    const exploreDataScript = `<script id="__INITIAL_EXPLORE_DATA__" type="application/json">${safeInitialDataJson}</script>`;
+    html = html.replace('</head>', `  ${exploreDataScript}\n</head>`);
   }
 
   // 6. Pre-rendered Crawlable Content inside <div id="root">

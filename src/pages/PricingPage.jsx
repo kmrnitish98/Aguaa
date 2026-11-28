@@ -133,28 +133,33 @@ const faqs = [
    Sub-components
 ───────────────────────────────────────────── */
 
-function FeatureItem({ label, included }) {
+function FeatureItem({ label, included, isHighlighted }) {
   return (
     <li className="feature-item">
       <span className={`feature-icon ${included ? "included" : "excluded"}`}>
-        {included ? <Check size={14} strokeWidth={2.5} /> : <X size={14} strokeWidth={2.5} />}
+        {included ? <Check size={13} strokeWidth={2.8} /> : <X size={12} strokeWidth={2.2} />}
       </span>
-      <span className={`feature-label ${!included ? "muted" : ""}`}>{label}</span>
+      <span className={`feature-label ${included ? (isHighlighted ? "text-highlighted" : "text-included") : "muted"}`}>
+        {label}
+      </span>
     </li>
   );
 }
 
 function PricingCard({ plan, index }) {
+  const isHighlighted = plan.highlight;
+  const isPremium = plan.id === "premium";
+
   return (
     <motion.div
-      className={`pricing-card ${plan.highlight ? "highlighted" : ""}`}
+      className={`pricing-card ${isHighlighted ? "highlighted" : ""} ${isPremium ? "premium-card" : ""}`}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.55, delay: index * 0.12, ease: "easeOut" }}
-      whileHover={{ y: plan.highlight ? -6 : -4 }}
+      whileHover={{ y: isHighlighted ? -8 : -5 }}
     >
-      {plan.highlight && (
+      {isHighlighted && (
         <div className="popular-badge">
           <Sparkles size={12} />
           <span>{plan.badge}</span>
@@ -166,12 +171,12 @@ function PricingCard({ plan, index }) {
         <div className="plan-icon" style={{ color: plan.color }}>
           {plan.icon}
         </div>
-        <h3 className="plan-name" style={{ color: plan.color }}>
+        <h3 className="plan-name">
           {plan.name}
         </h3>
         <p className="plan-tagline">{plan.tagline}</p>
         <div className="plan-price">
-          <span className="price-amount" style={{ color: plan.highlight ? "#f0c040" : "#f5ead0" }}>
+          <span className="price-amount">
             {plan.price}
           </span>
           {plan.period && (
@@ -182,12 +187,20 @@ function PricingCard({ plan, index }) {
 
       <ul className="features-list">
         {plan.features.map((f) => (
-          <FeatureItem key={f.label} label={f.label} included={f.included} />
+          <FeatureItem
+            key={f.label}
+            label={f.label}
+            included={f.included}
+            isHighlighted={isHighlighted}
+          />
         ))}
       </ul>
 
-      <Link to={plan.ctaTo} className={`plan-cta ${plan.highlight ? "cta-gold" : "cta-outline"}`}>
-        {plan.cta}
+      <Link
+        to={plan.ctaTo}
+        className={`plan-cta ${isHighlighted ? "cta-gold" : isPremium ? "cta-premium" : "cta-outline"}`}
+      >
+        <span>{plan.cta}</span>
       </Link>
     </motion.div>
   );
@@ -352,9 +365,9 @@ export default function PricingPage() {
         /* ── Cards grid ── */
         .cards-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1.5rem;
-          max-width: 1060px;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.75rem;
+          max-width: 1080px;
           margin: 0 auto 5rem;
           padding: 0 1.5rem;
           align-items: stretch;
@@ -362,36 +375,55 @@ export default function PricingPage() {
 
         /* ── Pricing card ── */
         .pricing-card {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(212,160,23,0.15);
-          border-radius: 20px;
-          padding: 2.2rem 2rem;
+          background: linear-gradient(180deg, rgba(22, 12, 6, 0.92) 0%, rgba(14, 7, 3, 0.96) 100%);
+          border: 1px solid rgba(212, 160, 23, 0.22);
+          border-radius: 22px;
+          padding: 2.5rem 2rem 2.2rem;
           display: flex;
           flex-direction: column;
-          gap: 1.5rem;
           position: relative;
-          transition: border-color 0.3s, box-shadow 0.3s;
+          isolation: isolate;
+          transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
           cursor: default;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
         }
         .pricing-card:hover {
-          border-color: rgba(212,160,23,0.35);
-          box-shadow: 0 8px 40px rgba(212,160,23,0.08);
+          border-color: rgba(212, 160, 23, 0.45);
+          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 25px rgba(212, 160, 23, 0.12);
         }
         .pricing-card.highlighted {
-          background: rgba(212,160,23,0.06);
-          border: 2px solid transparent;
-          background-clip: padding-box;
+          background: linear-gradient(180deg, rgba(32, 17, 7, 0.98) 0%, rgba(18, 9, 3, 0.99) 100%);
+          border: 1.5px solid rgba(240, 192, 64, 0.85);
           box-shadow:
-            0 0 0 2px #d4a017,
-            0 0 40px rgba(212,160,23,0.18),
-            0 20px 60px rgba(212,160,23,0.12);
+            0 0 0 1px rgba(212, 160, 23, 0.35),
+            0 12px 40px rgba(212, 160, 23, 0.2),
+            0 24px 60px rgba(0, 0, 0, 0.85);
+          z-index: 2;
         }
         .pricing-card.highlighted::before {
           content: '';
           position: absolute;
-          inset: -2px;
-          border-radius: 22px;
-          background: linear-gradient(135deg, #d4a017, #f0c040, #d4a017);
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 180px;
+          background: radial-gradient(ellipse at 50% 0%, rgba(240, 192, 64, 0.2) 0%, transparent 70%);
+          pointer-events: none;
+          border-top-left-radius: 20px;
+          border-top-right-radius: 20px;
+          z-index: -1;
+        }
+        .pricing-card.premium-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 160px;
+          background: radial-gradient(ellipse at 50% 0%, rgba(212, 160, 23, 0.12) 0%, transparent 70%);
+          pointer-events: none;
+          border-top-left-radius: 20px;
+          border-top-right-radius: 20px;
           z-index: -1;
         }
 
@@ -401,116 +433,191 @@ export default function PricingPage() {
           top: -14px;
           left: 50%;
           transform: translateX(-50%);
-          background: linear-gradient(90deg, #d4a017, #f0c040, #d4a017);
-          color: #0f0a00;
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 0.1em;
+          background: linear-gradient(135deg, #f0c040 0%, #d4a017 50%, #b8860b 100%);
+          color: #080300;
+          font-size: 0.72rem;
+          font-weight: 800;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
-          padding: 5px 16px;
+          padding: 5px 18px;
           border-radius: 999px;
           display: flex;
           align-items: center;
-          gap: 5px;
+          gap: 6px;
           white-space: nowrap;
-          box-shadow: 0 4px 20px rgba(212,160,23,0.45);
+          box-shadow: 0 4px 20px rgba(212, 160, 23, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+          z-index: 10;
         }
 
         /* ── Card header ── */
-        .card-header { display: flex; flex-direction: column; gap: 0.4rem; }
+        .card-header {
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
+        }
         .plan-icon {
-          width: 42px; height: 42px;
-          background: rgba(212,160,23,0.1);
-          border: 1px solid rgba(212,160,23,0.2);
+          width: 44px;
+          height: 44px;
+          background: rgba(212, 160, 23, 0.12);
+          border: 1px solid rgba(212, 160, 23, 0.25);
           border-radius: 12px;
-          display: flex; align-items: center; justify-content: center;
-          margin-bottom: 0.3rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 0.4rem;
         }
         .plan-name {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.6rem;
+          font-size: 1.85rem;
           font-weight: 700;
-          line-height: 1;
+          line-height: 1.1;
+          color: #ffffff;
+          letter-spacing: 0.02em;
         }
-        .plan-tagline { font-size: 0.82rem; color: #a89060; font-weight: 300; margin-top: 2px; }
+        .pricing-card.highlighted .plan-name {
+          color: #fbf6ea;
+        }
+        .plan-tagline {
+          font-size: 0.84rem;
+          color: #c9b99d;
+          font-weight: 400;
+          line-height: 1.4;
+          margin-top: 2px;
+        }
+        .pricing-card.highlighted .plan-tagline {
+          color: #e2d5ba;
+        }
         .plan-price {
           display: flex;
           align-items: baseline;
-          gap: 4px;
-          margin-top: 0.75rem;
-          border-top: 1px solid rgba(212,160,23,0.1);
-          padding-top: 0.85rem;
+          gap: 5px;
+          margin-top: 0.9rem;
+          border-top: 1px solid rgba(212, 160, 23, 0.15);
+          padding-top: 0.9rem;
         }
         .price-amount {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 2.6rem;
+          font-size: 2.8rem;
           font-weight: 700;
           line-height: 1;
+          color: #f5ead0;
         }
-        .price-period { font-size: 0.85rem; color: #a89060; font-weight: 400; }
+        .pricing-card.highlighted .price-amount {
+          color: #f0c040;
+        }
+        .price-period {
+          font-size: 0.88rem;
+          color: #b8a686;
+          font-weight: 400;
+        }
+        .pricing-card.highlighted .price-period {
+          color: #d4af37;
+        }
 
         /* ── Features list ── */
         .features-list {
           list-style: none;
           display: flex;
           flex-direction: column;
-          gap: 0.65rem;
+          gap: 0.75rem;
           flex: 1;
+          margin: 1.5rem 0 2rem;
         }
         .feature-item {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
           font-size: 0.88rem;
-          font-weight: 400;
+          line-height: 1.4;
         }
         .feature-icon {
-          width: 20px; height: 20px;
+          width: 22px;
+          height: 22px;
           border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           flex-shrink: 0;
         }
         .feature-icon.included {
-          background: rgba(34,197,94,0.15);
-          color: #4ade80;
+          background: rgba(16, 185, 129, 0.18);
+          border: 1px solid rgba(16, 185, 129, 0.45);
+          color: #34d399;
         }
         .feature-icon.excluded {
-          background: rgba(255,255,255,0.05);
-          color: rgba(168,144,96,0.4);
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          color: rgba(168, 144, 96, 0.35);
         }
-        .feature-label { color: #f5ead0; }
-        .feature-label.muted { color: rgba(168,144,96,0.5); }
+        .feature-label.text-highlighted {
+          color: #ffffff;
+          font-weight: 500;
+        }
+        .feature-label.text-included {
+          color: #f5ead0;
+          font-weight: 400;
+        }
+        .feature-label.muted {
+          color: rgba(180, 160, 130, 0.45);
+        }
 
         /* ── CTA buttons ── */
         .plan-cta {
-          display: block;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
           text-align: center;
-          padding: 0.85rem 1.5rem;
-          border-radius: 12px;
-          font-size: 0.9rem;
-          font-weight: 600;
+          padding: 0.95rem 1.5rem;
+          border-radius: 14px;
+          font-size: 0.92rem;
+          font-weight: 700;
           letter-spacing: 0.04em;
           text-decoration: none;
           transition: all 0.25s ease;
           margin-top: auto;
         }
         .cta-gold {
-          background: linear-gradient(135deg, #d4a017, #f0c040);
-          color: #0f0a00;
-          box-shadow: 0 4px 20px rgba(212,160,23,0.35);
+          background: linear-gradient(135deg, #f0c040 0%, #d4a017 100%);
+          color: #080300;
+          box-shadow: 0 4px 22px rgba(212, 160, 23, 0.4);
         }
         .cta-gold:hover {
-          box-shadow: 0 6px 30px rgba(212,160,23,0.55);
-          transform: translateY(-1px);
+          box-shadow: 0 6px 30px rgba(212, 160, 23, 0.6);
+          transform: translateY(-2px);
+          filter: brightness(1.08);
+        }
+        .cta-premium {
+          background: linear-gradient(135deg, rgba(212, 160, 23, 0.22) 0%, rgba(240, 192, 64, 0.12) 100%);
+          border: 1.5px solid rgba(240, 192, 64, 0.6);
+          color: #f5ead0;
+        }
+        .cta-premium:hover {
+          background: linear-gradient(135deg, #d4a017 0%, #f0c040 100%);
+          border-color: #f0c040;
+          color: #080300;
+          box-shadow: 0 6px 25px rgba(212, 160, 23, 0.45);
+          transform: translateY(-2px);
         }
         .cta-outline {
-          border: 1.5px solid rgba(212,160,23,0.35);
-          color: #d4a017;
-          background: rgba(212,160,23,0.04);
+          border: 1.5px solid rgba(212, 160, 23, 0.35);
+          color: #f0c040;
+          background: rgba(212, 160, 23, 0.05);
         }
         .cta-outline:hover {
-          border-color: #d4a017;
-          background: rgba(212,160,23,0.1);
+          border-color: #f0c040;
+          background: rgba(212, 160, 23, 0.14);
+          color: #ffffff;
+          transform: translateY(-2px);
+        }
+
+        @media (min-width: 980px) {
+          .pricing-card.highlighted {
+            padding-top: 2.85rem;
+            padding-bottom: 2.55rem;
+            margin-top: -10px;
+            margin-bottom: -10px;
+          }
         }
 
         /* ── Section title ── */
@@ -683,8 +790,14 @@ export default function PricingPage() {
         }
 
         /* ── Responsive ── */
+        @media (max-width: 979px) {
+          .cards-grid {
+            grid-template-columns: 1fr;
+            max-width: 440px;
+            row-gap: 2.75rem;
+          }
+        }
         @media (max-width: 768px) {
-          .cards-grid { grid-template-columns: 1fr; max-width: 420px; }
           .trust-strip { gap: 1.2rem; }
           .comparison-table th, .comparison-table td { padding: 0.75rem 0.9rem; font-size: 0.8rem; }
         }

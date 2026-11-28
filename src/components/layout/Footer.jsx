@@ -47,8 +47,13 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/templates" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
+                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Biodata Templates
+                </Link>
+              </li>
+              <li>
                 <Link to="/gallery" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Biodata Templates Gallery
+                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Wedding Photo Gallery
                 </Link>
               </li>
               <li>
@@ -131,7 +136,7 @@ const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="border-t border-[#d4a017]/20 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#a89060]">
-          <p>© {new Date().getFullYear()} Aguaa (https://www.myaguaa.in). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Aguaa (https://myaguaa.in). All rights reserved.</p>
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <Shield className="w-3.5 h-3.5 text-[#d4a017]" /> Bank-Grade Privacy

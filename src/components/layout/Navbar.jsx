@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import {
   LogOut, LayoutDashboard, PlusCircle,
-  Home, Menu, X, Compass, Shield, FileText, CreditCard
+  Home, Menu, X, Compass, Shield, FileText, CreditCard, Images
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Button from "../ui/Button";
@@ -45,7 +45,7 @@ const Navbar = () => {
 
   /* ── NavLink active style helper ─────────────────────────── */
   const linkCls = ({ isActive }) =>
-    `flex items-center gap-1.5 text-sm font-medium transition-all duration-200 relative group
+    `flex items-center gap-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 relative group
      ${isActive
        ? "text-yellow-400"
        : "text-gray-300 hover:text-yellow-300"
@@ -62,15 +62,18 @@ const Navbar = () => {
     ? [
         { to: "/",          label: "Home",        icon: <Home className="w-4 h-4" />          },
         { to: "/explore",   label: "Explore",     icon: <Compass className="w-4 h-4" />       },
+        { to: "/templates", label: "Templates",   icon: <FileText className="w-4 h-4" />      },
+        { to: "/gallery",   label: "Gallery",     icon: <Images className="w-4 h-4" />        },
         { to: "/dashboard", label: "My Biodatas", icon: <LayoutDashboard className="w-4 h-4" />},
         { to: "/create",    label: "Create New",  icon: <PlusCircle className="w-4 h-4" />    },
         ...(currentUser?.role === 'admin' ? [{ to: "/admin", label: "Admin Panel", icon: <Shield className="w-4 h-4 text-red-500" /> }] : []),
       ]
     : [
-        { to: "/",        label: "Home",      icon: <Home className="w-4 h-4" />     },
-        { to: "/explore", label: "Explore",   icon: <Compass className="w-4 h-4" />  },
-        { to: "/gallery", label: "Templates", icon: <FileText className="w-4 h-4" /> },
-        { to: "/pricing", label: "Pricing",   icon: <CreditCard className="w-4 h-4" />},
+        { to: "/",          label: "Home",        icon: <Home className="w-4 h-4" />     },
+        { to: "/explore",   label: "Explore",     icon: <Compass className="w-4 h-4" />  },
+        { to: "/templates", label: "Templates",   icon: <FileText className="w-4 h-4" /> },
+        { to: "/gallery",   label: "Gallery",     icon: <Images className="w-4 h-4" />   },
+        { to: "/pricing",   label: "Pricing",     icon: <CreditCard className="w-4 h-4" />},
       ];
 
   const isSolid = scrolled || isPreviewPage;
@@ -115,7 +118,7 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop links */}
-            <div className="hidden md:flex items-center gap-7">
+            <div className="hidden md:flex items-center gap-4 lg:gap-6">
               {navLinks.map((link) => (
                 <NavLink key={link.to} to={link.to} end={link.to === "/"} className={linkCls}>
                   {({ isActive }) => (

@@ -431,7 +431,7 @@ const ProfilePage = () => {
       city ? `from ${city}` : '',
       '— Dil Se Rishta, Vishwas Se Shaadi.',
     ].filter(Boolean).join(' ');
-    const ogImg = biodata.photoURL || 'https://www.myaguaa.in/og-banner.png';
+    const ogImg = biodata.photoURL || 'https://myaguaa.in/og-banner.png';
 
     setMeta('property', 'og:title',       ogTitle);
     setMeta('property', 'og:description', ogDesc);
@@ -471,7 +471,7 @@ const ProfilePage = () => {
   }, [biodata, searchParams]);
 
   const handleCopyLink = useCallback(() => {
-    const profileUrl = biodata ? getProfileUrl(biodata) : `${(window?.location?.origin || 'https://www.myaguaa.in').replace(/\/+$/, '')}/profile/${id}`;
+    const profileUrl = biodata ? getProfileUrl(biodata) : `${(window?.location?.origin || 'https://myaguaa.in').replace(/\/+$/, '')}/profile/${id}`;
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(profileUrl).catch(() => {});
     }

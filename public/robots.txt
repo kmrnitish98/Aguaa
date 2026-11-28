@@ -1,4 +1,4 @@
-# robots.txt — Aguaa (https://www.myaguaa.in)
+# robots.txt — Aguaa (https://myaguaa.in)
 
 # ── All Crawlers (Googlebot, Bingbot, etc.)
 User-agent: *
@@ -87,4 +87,4 @@ User-agent: DotBot
 Disallow: /
 
 # ── Sitemap location
-Sitemap: https://www.myaguaa.in/sitemap.xml
+Sitemap: https://myaguaa.in/sitemap.xml

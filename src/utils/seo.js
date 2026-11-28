@@ -4,16 +4,16 @@
  * All per-page metadata and schema definitions.
  * Used by the useSEO hook to dynamically update head tags.
  *
- * Domain: https://www.myaguaa.in
+ * Domain: https://myaguaa.in
  */
 
 export const SITE = {
   name: 'Aguaa',
   tagline: 'Dil Se Rishta, Vishwas Se Shaadi',
   description: 'Free Marriage Biodata Maker & Shaadi Biodata Platform',
-  url: 'https://www.myaguaa.in',
-  logo: 'https://www.myaguaa.in/logo.webp',
-  ogImage: 'https://www.myaguaa.in/og-banner.jpg',
+  url: 'https://myaguaa.in',
+  logo: 'https://myaguaa.in/logo.webp',
+  ogImage: 'https://myaguaa.in/og-banner.jpg',
   twitterHandle: '@aguaa_in',
   email: 'support@aguaa.in',
   phone: '',
@@ -30,7 +30,7 @@ export const PAGE_SEO = {
     title: 'Free Marriage Biodata Maker | Shaadi Biodata - Aguaa',
     description:
       'Create beautiful marriage biodata in 5 mins. Free PDF download, WhatsApp sharing & verified profiles for Bihar, UP & Jharkhand. Make your shaadi biodata now!',
-    canonical: 'https://www.myaguaa.in/',
+    canonical: 'https://myaguaa.in/',
     ogType: 'website',
     schema: 'home',
     noIndex: false,
@@ -39,175 +39,188 @@ export const PAGE_SEO = {
     title: 'Hindi Biodata Maker | शादी के लिए बायोडाटा - Aguaa',
     description:
       'Hindi mein shaadi ka biodata banaye. Free PDF download, traditional Devanagari templates with Gotra, Kundali & family details for Bihar, UP & Jharkhand families.',
-    canonical: 'https://www.myaguaa.in/hindi-biodata-maker',
+    canonical: 'https://myaguaa.in/hindi-biodata-maker',
     ogType: 'website',
     schema: 'landing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Hindi Biodata Maker', url: 'https://www.myaguaa.in/hindi-biodata-maker' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Hindi Biodata Maker', url: 'https://myaguaa.in/hindi-biodata-maker' },
     ],
   },
   '/muslim-marriage-biodata': {
     title: 'Muslim Marriage Biodata Maker | Nikah Biodata - Aguaa',
     description:
       'Create Islamic marriage biodata online. Elegant templates with Bismillah, Maslak, family background & halal career details. Free PDF download & WhatsApp share.',
-    canonical: 'https://www.myaguaa.in/muslim-marriage-biodata',
+    canonical: 'https://myaguaa.in/muslim-marriage-biodata',
     ogType: 'website',
     schema: 'landing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Muslim Marriage Biodata', url: 'https://www.myaguaa.in/muslim-marriage-biodata' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Muslim Marriage Biodata', url: 'https://myaguaa.in/muslim-marriage-biodata' },
     ],
   },
   '/biodata-format-for-marriage': {
     title: 'Marriage Biodata Format for Boy & Girl | Free - Aguaa',
     description:
       'Download marriage biodata formats for boy and girl. Complete sample biodatas with career, education, gotra & family details. Customize and download free A4 PDF.',
-    canonical: 'https://www.myaguaa.in/biodata-format-for-marriage',
+    canonical: 'https://myaguaa.in/biodata-format-for-marriage',
     ogType: 'website',
     schema: 'landing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Biodata Formats', url: 'https://www.myaguaa.in/biodata-format-for-marriage' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Biodata Formats', url: 'https://myaguaa.in/biodata-format-for-marriage' },
     ],
   },
   '/biodata-pdf-download': {
     title: 'Free Marriage Biodata PDF Download | Shaadi CV - Aguaa',
     description:
       'Download free marriage biodata PDF in high resolution. Print-ready A4 formats without watermarks. One-click instant sharing on WhatsApp. Create yours in 5 mins!',
-    canonical: 'https://www.myaguaa.in/biodata-pdf-download',
+    canonical: 'https://myaguaa.in/biodata-pdf-download',
     ogType: 'website',
     schema: 'landing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Biodata PDF Download', url: 'https://www.myaguaa.in/biodata-pdf-download' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Biodata PDF Download', url: 'https://myaguaa.in/biodata-pdf-download' },
     ],
   },
   '/bihar-up-shaadi-biodata': {
     title: 'Bihar & UP Shaadi Biodata Maker | Rishta CV - Aguaa',
     description:
       'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Find verified matrimonial alliances.',
-    canonical: 'https://www.myaguaa.in/bihar-up-shaadi-biodata',
+    canonical: 'https://myaguaa.in/bihar-up-shaadi-biodata',
     ogType: 'website',
     schema: 'landing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Bihar & UP Shaadi Biodata', url: 'https://www.myaguaa.in/bihar-up-shaadi-biodata' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Bihar & UP Shaadi Biodata', url: 'https://myaguaa.in/bihar-up-shaadi-biodata' },
     ],
   },
   '/about': {
     title: 'About Aguaa — India\'s Trusted Marriage Mediator Platform',
     description:
       'Learn about Aguaa — the word Aguaa means a traditional marriage mediator in Bihar/UP culture. India\'s trusted digital matrimonial platform for Bihar, UP & Jharkhand.',
-    canonical: 'https://www.myaguaa.in/about',
+    canonical: 'https://myaguaa.in/about',
     ogType: 'website',
     schema: 'about',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'About', url: 'https://www.myaguaa.in/about' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'About', url: 'https://myaguaa.in/about' },
     ],
   },
   '/explore': {
     title: 'Explore Marriage Biodata Profiles — Shaadi Rishta | Aguaa',
     description:
       'Browse thousands of verified marriage biodata profiles on Aguaa. Find the perfect rishta from Bihar, UP, Jharkhand. Search by name, city, religion. Free matchmaking platform.',
-    canonical: 'https://www.myaguaa.in/explore',
+    canonical: 'https://myaguaa.in/explore',
     ogType: 'website',
     schema: 'explore',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Explore Profiles', url: 'https://www.myaguaa.in/explore' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Explore Profiles', url: 'https://myaguaa.in/explore' },
+    ],
+  },
+  '/templates': {
+    title: 'Marriage Biodata Templates — Free & Premium Formats | Aguaa',
+    description:
+      'Browse official marriage biodata templates on Aguaa. Traditional royal gold, modern minimal, and elegant matrimonial formats for Hindu, Muslim, and North Indian families.',
+    canonical: 'https://myaguaa.in/templates',
+    ogType: 'website',
+    schema: 'templates',
+    noIndex: false,
+    breadcrumb: [
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Biodata Templates', url: 'https://myaguaa.in/templates' },
     ],
   },
   '/gallery': {
-    title: 'Biodata Template Gallery — Premium Shaadi Designs | Aguaa',
+    title: 'Wedding Photo Gallery & Matrimonial Inspirations | Aguaa',
     description:
-      'Browse Aguaa\'s gallery of premium marriage biodata templates. Traditional royal designs and modern layouts for Hindu, Muslim, and Sikh families from Bihar, UP & Jharkhand.',
-    canonical: 'https://www.myaguaa.in/gallery',
+      'Browse Aguaa\'s wedding photo gallery. Beautiful traditional Indian wedding photography, portraits, ceremonies, and matrimonial inspirations from Bihar, UP & Jharkhand.',
+    canonical: 'https://myaguaa.in/gallery',
     ogType: 'website',
     schema: 'gallery',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Biodata Templates', url: 'https://www.myaguaa.in/gallery' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Photo Gallery', url: 'https://myaguaa.in/gallery' },
     ],
   },
   '/pricing': {
     title: 'Pricing Plans — Free & Premium Biodata | Aguaa',
     description:
       'Create your marriage biodata for free on Aguaa. Upgrade to premium for exclusive templates, PDF downloads, and advanced privacy controls. Best value matrimonial plans.',
-    canonical: 'https://www.myaguaa.in/pricing',
+    canonical: 'https://myaguaa.in/pricing',
     ogType: 'website',
     schema: 'pricing',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Pricing', url: 'https://www.myaguaa.in/pricing' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Pricing', url: 'https://myaguaa.in/pricing' },
     ],
   },
   '/contact': {
     title: 'Contact Aguaa — Matrimonial Support | Reach Us',
     description:
       'Get in touch with Aguaa for matrimonial support. We help families in Bihar, UP, Jharkhand find the perfect rishta. Contact us via WhatsApp, email or our contact form.',
-    canonical: 'https://www.myaguaa.in/contact',
+    canonical: 'https://myaguaa.in/contact',
     ogType: 'website',
     schema: 'contact',
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Contact', url: 'https://www.myaguaa.in/contact' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Contact', url: 'https://myaguaa.in/contact' },
     ],
   },
   '/privacy': {
     title: 'Privacy Policy — Aguaa | Your Data is Safe',
     description:
       'Aguaa privacy policy. We protect your personal information with bank-grade encryption. Learn how we handle your matrimonial data and biodata information.',
-    canonical: 'https://www.myaguaa.in/privacy',
+    canonical: 'https://myaguaa.in/privacy',
     ogType: 'website',
     schema: null,
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Privacy Policy', url: 'https://www.myaguaa.in/privacy' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Privacy Policy', url: 'https://myaguaa.in/privacy' },
     ],
   },
   '/terms': {
     title: 'Terms of Service — Aguaa | Usage Guidelines',
     description:
       'Aguaa\'s terms of service for using India\'s trusted marriage biodata platform. Read our usage guidelines and policies.',
-    canonical: 'https://www.myaguaa.in/terms',
+    canonical: 'https://myaguaa.in/terms',
     ogType: 'website',
     schema: null,
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Terms of Service', url: 'https://www.myaguaa.in/terms' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Terms of Service', url: 'https://myaguaa.in/terms' },
     ],
   },
   '/refund': {
     title: 'Refund Policy — Aguaa | Fair & Transparent',
     description:
       'Aguaa\'s refund policy for premium matrimonial services. We offer fair and transparent refunds.',
-    canonical: 'https://www.myaguaa.in/refund',
+    canonical: 'https://myaguaa.in/refund',
     ogType: 'website',
     schema: null,
     noIndex: false,
     breadcrumb: [
-      { name: 'Home', url: 'https://www.myaguaa.in/' },
-      { name: 'Refund Policy', url: 'https://www.myaguaa.in/refund' },
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Refund Policy', url: 'https://myaguaa.in/refund' },
     ],
   },
   '/login': {
     title: 'Login — Aguaa | Access Your Marriage Biodata',
     description: 'Login to your Aguaa account to manage your marriage biodata and explore profiles.',
-    canonical: 'https://www.myaguaa.in/login',
+    canonical: 'https://myaguaa.in/login',
     ogType: 'website',
     schema: null,
     noIndex: true,
@@ -216,7 +229,7 @@ export const PAGE_SEO = {
     title: 'Sign Up Free — Aguaa | Create Marriage Biodata',
     description:
       'Create your free Aguaa account and start making your marriage biodata today. Join 10,000+ families on India\'s trusted matrimonial platform.',
-    canonical: 'https://www.myaguaa.in/signup',
+    canonical: 'https://myaguaa.in/signup',
     ogType: 'website',
     schema: null,
     noIndex: true,
@@ -224,28 +237,28 @@ export const PAGE_SEO = {
   '/create': {
     title: 'Create Marriage Biodata — Aguaa',
     description: 'Create your professional marriage biodata on Aguaa.',
-    canonical: 'https://www.myaguaa.in/create',
+    canonical: 'https://myaguaa.in/create',
     schema: null,
     noIndex: true,
   },
   '/dashboard': {
     title: 'My Dashboard — Aguaa',
     description: 'Manage your marriage biodata on Aguaa.',
-    canonical: 'https://www.myaguaa.in/dashboard',
+    canonical: 'https://myaguaa.in/dashboard',
     schema: null,
     noIndex: true,
   },
   '/edit': {
     title: 'Edit Marriage Biodata — Aguaa',
     description: 'Update your marriage biodata on Aguaa.',
-    canonical: 'https://www.myaguaa.in/dashboard',
+    canonical: 'https://myaguaa.in/dashboard',
     schema: null,
     noIndex: true,
   },
   '/404': {
     title: 'Page Not Found | Aguaa',
     description: 'The page you are looking for does not exist on Aguaa.',
-    canonical: 'https://www.myaguaa.in/',
+    canonical: 'https://myaguaa.in/',
     schema: null,
     noIndex: true,
   },

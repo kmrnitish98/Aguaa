@@ -26,6 +26,7 @@ const EditBiodataPage     = lazy(() => import('./pages/EditBiodataPage'));
 const ProfilePage         = lazy(() => import('./pages/ProfilePage'));
 const TemplatePreviewPage = lazy(() => import('./pages/TemplatePreviewPage'));
 const DashboardPage       = lazy(() => import('./pages/DashboardPage'));
+const TemplatesPage       = lazy(() => import('./pages/TemplatesPage'));
 const GalleryPage         = lazy(() => import('./pages/GalleryPage'));
 const AboutPage           = lazy(() => import('./pages/AboutPage'));
 const PricingPage         = lazy(() => import('./pages/PricingPage'));
@@ -125,6 +126,7 @@ function App() {
                       <Route path="/biodata-format-for-marriage" element={<BiodataFormatPage />} />
                       <Route path="/biodata-pdf-download"        element={<BiodataPdfDownloadPage />} />
                       <Route path="/bihar-up-shaadi-biodata"     element={<RegionalBiodataPage />} />
+                      <Route path="/templates"                   element={<TemplatesPage />} />
                       <Route path="/gallery"                     element={<GalleryPage />} />
                       <Route path="/about"             element={<AboutPage />} />
                       <Route path="/pricing"           element={<PricingPage />} />

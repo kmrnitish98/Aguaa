@@ -127,7 +127,7 @@ export const generateProfileSlug = (biodata) => {
  * Returns canonical public profile URL for a biodata object.
  * @param {object} biodata
  * @param {string} [baseUrl]
- * @returns {string} e.g. "https://www.myaguaa.in/profile/rahul-kumar-28-6af4031c"
+ * @returns {string} e.g. "https://myaguaa.in/profile/rahul-kumar-28-6af4031c"
  */
 export const getProfileUrl = (biodata, baseUrl) => {
   const slug = generateProfileSlug(biodata);
@@ -135,7 +135,7 @@ export const getProfileUrl = (biodata, baseUrl) => {
     baseUrl ||
     (typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://www.myaguaa.in');
+      : 'https://myaguaa.in');
   const cleanBase = origin.replace(/\/+$/, '');
   const idOrSlug = slug || biodata?._id || biodata?.id || '';
   return `${cleanBase}/profile/${idOrSlug}`;

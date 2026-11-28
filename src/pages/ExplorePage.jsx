@@ -33,6 +33,88 @@ const fadeUpVariant = {
   }),
 };
 
+/**
+ * Safely reads and validates preloaded explore data embedded at build time.
+ * Returns null if not present, invalid, or empty.
+ */
+const getPreloadedExploreData = () => {
+  if (typeof document === 'undefined') return null;
+  const scriptEl = document.getElementById('__INITIAL_EXPLORE_DATA__');
+  if (!scriptEl || !scriptEl.textContent) return null;
+
+  try {
+    const raw = JSON.parse(scriptEl.textContent);
+    if (!raw || typeof raw !== 'object') return null;
+
+    const list = Array.isArray(raw)
+      ? raw
+      : Array.isArray(raw.biodatas)
+      ? raw.biodatas
+      : Array.isArray(raw.data)
+      ? raw.data
+      : null;
+
+    if (!Array.isArray(list) || list.length === 0) return null;
+
+    // Validate that list contains valid profile objects
+    const validProfiles = list.filter(
+      (item) => item && typeof item === 'object' && (item._id || item.shortId)
+    );
+
+    if (validProfiles.length === 0) return null;
+
+    const pagination = raw.pagination && typeof raw.pagination === 'object'
+      ? {
+          currentPage: raw.pagination.currentPage || 1,
+          totalPages: raw.pagination.totalPages || 1,
+          totalProfiles: raw.pagination.totalProfiles || validProfiles.length,
+          limit: raw.pagination.limit || PAGINATION.EXPLORE_PAGE_SIZE,
+        }
+      : {
+          currentPage: 1,
+          totalPages: Math.ceil(validProfiles.length / PAGINATION.EXPLORE_PAGE_SIZE) || 1,
+          totalProfiles: validProfiles.length,
+          limit: PAGINATION.EXPLORE_PAGE_SIZE,
+        };
+
+    return { biodatas: validProfiles, pagination };
+  } catch (err) {
+    console.warn('[ExplorePage] Error reading preloaded explore data:', err);
+    return null;
+  }
+};
+
+/**
+ * Helper to filter cached profiles locally when backend API is unreachable
+ */
+const filterProfilesLocally = (profiles, { search = '', caste = '', location = '' }) => {
+  const q = search.trim().toLowerCase();
+  const c = caste.trim().toLowerCase();
+  const loc = location.trim().toLowerCase();
+
+  return profiles.filter((b) => {
+    const personal = b.personalInfo || {};
+    const name = String(personal.fullName || '').toLowerCase();
+    const city = String(personal.city || '').toLowerCase();
+    const state = String(personal.state || '').toLowerCase();
+    const bCaste = String(personal.caste || '').toLowerCase();
+
+    if (q) {
+      const matchesQ = name.includes(q) || city.includes(q) || state.includes(q);
+      if (!matchesQ) return false;
+    }
+    if (c && c !== 'all') {
+      const matchesCaste = bCaste.includes(c);
+      if (!matchesCaste) return false;
+    }
+    if (loc && loc !== 'all') {
+      const matchesLoc = city.includes(loc) || state.includes(loc);
+      if (!matchesLoc) return false;
+    }
+    return true;
+  });
+};
+
 const ExplorePage = () => {
   useSEO('/explore');
   const { currentUser } = useAuth();
@@ -43,6 +125,23 @@ const ExplorePage = () => {
   const initialSearch = searchParams.get('search') || searchParams.get('q') || '';
   const initialCaste = searchParams.get('caste') || '';
   const initialLocation = searchParams.get('location') || '';
+
+  // Read preloaded explore data embedded at build time
+  const allPreloadedData = getPreloadedExploreData();
+  const preloadedBiodatasRef = useRef(allPreloadedData?.biodatas || []);
+  const preloadedPaginationRef = useRef(allPreloadedData?.pagination || null);
+
+  // Use preloaded initial data if initial request has no active filters/search
+  const hasInitialFilters = Boolean(initialSearch || initialCaste || initialLocation || initialPage > 1);
+  const initialProfiles = (!hasInitialFilters && allPreloadedData?.biodatas) ? allPreloadedData.biodatas : [];
+  const initialPagination = (!hasInitialFilters && allPreloadedData?.pagination)
+    ? allPreloadedData.pagination
+    : {
+        currentPage: initialPage,
+        totalPages: 1,
+        totalProfiles: 0,
+        limit: PAGINATION.EXPLORE_PAGE_SIZE,
+      };
 
   // Filter and search states
   const [page, setPage] = useState(initialPage);
@@ -61,19 +160,17 @@ const ExplorePage = () => {
   const debouncedSearch = useDebounce(search, TIMEOUTS.SEARCH_DEBOUNCE_MS);
 
   // Data & pagination states
-  const [biodatas, setBiodatas] = useState([]);
-  const [pagination, setPagination] = useState({
-    currentPage: initialPage,
-    totalPages: 1,
-    totalProfiles: 0,
-    limit: PAGINATION.EXPLORE_PAGE_SIZE,
-  });
-  const [loading, setLoading] = useState(true);
+  const [biodatas, setBiodatas] = useState(() => initialProfiles);
+  const [pagination, setPagination] = useState(() => initialPagination);
+  const [loading, setLoading] = useState(() => !initialProfiles.length);
   const [error, setError] = useState(null);
+  const [refreshWarning, setRefreshWarning] = useState(false);
   const [sentRequestsMap, setSentRequestsMap] = useState({});
 
   const searchRef = useRef(null);
   const gridRef = useRef(null);
+  // Keep ref of current count to avoid stale closures in fetch callbacks
+  const biodatasCountRef = useRef(initialProfiles.length);
 
   // Count active filters (Caste and Location)
   const activeFilterCount = [
@@ -161,8 +258,19 @@ const ExplorePage = () => {
 
   // Fetch paginated public biodatas from server
   const fetchBiodatas = useCallback(async () => {
-    setLoading(true);
+    const hasActiveFiltersOrPaging = Boolean(
+      page > 1 ||
+      debouncedSearch.trim() ||
+      appliedCaste.trim() ||
+      appliedLocation.trim()
+    );
+
+    // Show skeletons only if user changed filters/page or if we have no profiles displayed
+    if (hasActiveFiltersOrPaging || biodatasCountRef.current === 0) {
+      setLoading(true);
+    }
     setError(null);
+    setRefreshWarning(false);
 
     try {
       const result = await apiGetPublicBiodatas({
@@ -182,7 +290,9 @@ const ExplorePage = () => {
       };
 
       setBiodatas(list);
+      biodatasCountRef.current = list.length;
       setPagination(pag);
+      setRefreshWarning(false);
 
       // Handle invalid page gracefully
       if (pag.totalPages > 0 && page > pag.totalPages) {
@@ -190,8 +300,30 @@ const ExplorePage = () => {
       }
     } catch (err) {
       console.error('[ExplorePage] fetch error:', err);
-      setError('Could not connect. Please check your connection and try again.');
-      setBiodatas([]);
+      const cached = preloadedBiodatasRef.current || [];
+      if (cached.length > 0) {
+        // Fallback to cached profiles filtered locally so users & crawlers always see relevant cards
+        const filteredCached = filterProfilesLocally(cached, {
+          search: debouncedSearch,
+          caste: appliedCaste,
+          location: appliedLocation,
+        });
+
+        setBiodatas(filteredCached);
+        biodatasCountRef.current = filteredCached.length;
+        setPagination({
+          currentPage: 1,
+          totalPages: Math.ceil(filteredCached.length / PAGINATION.EXPLORE_PAGE_SIZE) || 1,
+          totalProfiles: filteredCached.length,
+          limit: PAGINATION.EXPLORE_PAGE_SIZE,
+        });
+        setRefreshWarning(true);
+        setError(null);
+      } else {
+        setError('Could not connect. Please check your connection and try again.');
+        setBiodatas([]);
+        biodatasCountRef.current = 0;
+      }
     } finally {
       setLoading(false);
     }
@@ -580,8 +712,8 @@ const ExplorePage = () => {
               </motion.div>
             )}
 
-            {/* Error state */}
-            {!loading && error && (
+            {/* Error state — rendered only when NO profiles are available to show */}
+            {!loading && error && biodatas.length === 0 && (
               <motion.div
                 key="error"
                 initial={{ opacity: 0, y: 16 }}
@@ -629,13 +761,34 @@ const ExplorePage = () => {
             )}
 
             {/* Profile grid & pagination */}
-            {!loading && !error && biodatas.length > 0 && (
+            {!loading && biodatas.length > 0 && (
               <motion.div
                 key="grid"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
+                {/* Non-blocking background refresh warning */}
+                {refreshWarning && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mb-6 p-3.5 rounded-2xl bg-amber-950/40 border border-amber-800/30 flex items-center justify-between gap-3 text-xs text-amber-300/90"
+                  >
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                      <span>Showing cached profiles. Could not refresh live updates right now.</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => fetchBiodatas()}
+                      className="px-2.5 py-1 rounded-lg bg-amber-900/40 hover:bg-amber-800/50 text-amber-200 transition-colors flex items-center gap-1 font-medium whitespace-nowrap"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Retry
+                    </button>
+                  </div>
+                )}
                 {/* Result count */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                   <p

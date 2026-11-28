@@ -104,7 +104,7 @@ export default async function handler(req, res) {
               const slug = getSlug(b);
               return `
   <url>
-    <loc>https://www.myaguaa.in/profile/${slug}</loc>
+    <loc>https://myaguaa.in/profile/${slug}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -125,90 +125,90 @@ export default async function handler(req, res) {
 
   <!-- Core Pages -->
   <url>
-    <loc>https://www.myaguaa.in/</loc>
+    <loc>https://myaguaa.in/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.myaguaa.in/" />
-    <xhtml:link rel="alternate" hreflang="hi-IN" href="https://www.myaguaa.in/hindi-biodata-maker" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.myaguaa.in/" />
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://myaguaa.in/" />
+    <xhtml:link rel="alternate" hreflang="hi-IN" href="https://myaguaa.in/hindi-biodata-maker" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myaguaa.in/" />
   </url>
   <url>
-    <loc>https://www.myaguaa.in/hindi-biodata-maker</loc>
+    <loc>https://myaguaa.in/hindi-biodata-maker</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="hi-IN" href="https://www.myaguaa.in/hindi-biodata-maker" />
-    <xhtml:link rel="alternate" hreflang="en-IN" href="https://www.myaguaa.in/" />
+    <xhtml:link rel="alternate" hreflang="hi-IN" href="https://myaguaa.in/hindi-biodata-maker" />
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://myaguaa.in/" />
   </url>
   <url>
-    <loc>https://www.myaguaa.in/biodata-format-for-marriage</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.myaguaa.in/biodata-pdf-download</loc>
+    <loc>https://myaguaa.in/biodata-format-for-marriage</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/muslim-marriage-biodata</loc>
+    <loc>https://myaguaa.in/biodata-pdf-download</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://myaguaa.in/muslim-marriage-biodata</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/bihar-up-shaadi-biodata</loc>
+    <loc>https://myaguaa.in/bihar-up-shaadi-biodata</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/explore</loc>
+    <loc>https://myaguaa.in/explore</loc>
     <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/gallery</loc>
+    <loc>https://myaguaa.in/gallery</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/pricing</loc>
+    <loc>https://myaguaa.in/pricing</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/about</loc>
+    <loc>https://myaguaa.in/about</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/contact</loc>
+    <loc>https://myaguaa.in/contact</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/privacy</loc>
+    <loc>https://myaguaa.in/privacy</loc>
     <lastmod>${today}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.40</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/terms</loc>
+    <loc>https://myaguaa.in/terms</loc>
     <lastmod>${today}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.40</priority>
   </url>
   <url>
-    <loc>https://www.myaguaa.in/refund</loc>
+    <loc>https://myaguaa.in/refund</loc>
     <lastmod>${today}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
