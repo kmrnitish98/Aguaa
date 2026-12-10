@@ -2,8 +2,16 @@ import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import {
-  LogOut, LayoutDashboard, PlusCircle,
-  Home, Menu, X, Compass, Shield, FileText, CreditCard, Images
+  LogOut,
+  LayoutDashboard,
+  PlusCircle,
+  Home,
+  Menu,
+  X,
+  Compass,
+  Shield,
+  FileText,
+  Images,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Button from "../ui/Button";
@@ -13,7 +21,7 @@ const Navbar = () => {
   const { currentUser, loading, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isPreviewPage = location.pathname.startsWith('/preview');
+  const isPreviewPage = location.pathname.startsWith("/preview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollDepth, setScrollDepth] = useState(0); // 0-100
@@ -32,7 +40,9 @@ const Navbar = () => {
 
   /* ── Close mobile menu on resize to md ───────────────────── */
   useEffect(() => {
-    const onResize = () => { if (window.innerWidth >= 768) setMobileOpen(false); };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileOpen(false);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -46,10 +56,7 @@ const Navbar = () => {
   /* ── NavLink active style helper ─────────────────────────── */
   const linkCls = ({ isActive }) =>
     `flex items-center gap-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 relative group
-     ${isActive
-       ? "text-yellow-400"
-       : "text-gray-300 hover:text-yellow-300"
-     }`;
+     ${isActive ? "text-yellow-400" : "text-gray-300 hover:text-yellow-300"}`;
 
   /* ── Active indicator dot ─────────────────────────────────── */
   const ActiveDot = ({ isActive }) =>
@@ -60,20 +67,59 @@ const Navbar = () => {
   /* ── Nav links list ───────────────────────────────────────── */
   const navLinks = currentUser
     ? [
-        { to: "/",          label: "Home",        icon: <Home className="w-4 h-4" />          },
-        { to: "/explore",   label: "Explore",     icon: <Compass className="w-4 h-4" />       },
-        { to: "/templates", label: "Templates",   icon: <FileText className="w-4 h-4" />      },
-        { to: "/gallery",   label: "Gallery",     icon: <Images className="w-4 h-4" />        },
-        { to: "/dashboard", label: "My Biodatas", icon: <LayoutDashboard className="w-4 h-4" />},
-        { to: "/create",    label: "Create New",  icon: <PlusCircle className="w-4 h-4" />    },
-        ...(currentUser?.role === 'admin' ? [{ to: "/admin", label: "Admin Panel", icon: <Shield className="w-4 h-4 text-red-500" /> }] : []),
+        { to: "/", label: "Home", icon: <Home className="w-4 h-4" /> },
+        {
+          to: "/explore",
+          label: "Explore",
+          icon: <Compass className="w-4 h-4" />,
+        },
+        {
+          to: "/templates",
+          label: "Templates",
+          icon: <FileText className="w-4 h-4" />,
+        },
+        {
+          to: "/gallery",
+          label: "Gallery",
+          icon: <Images className="w-4 h-4" />,
+        },
+        {
+          to: "/dashboard",
+          label: "My Biodatas",
+          icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          to: "/create",
+          label: "Create New",
+          icon: <PlusCircle className="w-4 h-4" />,
+        },
+        ...(currentUser?.role === "admin"
+          ? [
+              {
+                to: "/admin",
+                label: "Admin Panel",
+                icon: <Shield className="w-4 h-4 text-red-500" />,
+              },
+            ]
+          : []),
       ]
     : [
-        { to: "/",          label: "Home",        icon: <Home className="w-4 h-4" />     },
-        { to: "/explore",   label: "Explore",     icon: <Compass className="w-4 h-4" />  },
-        { to: "/templates", label: "Templates",   icon: <FileText className="w-4 h-4" /> },
-        { to: "/gallery",   label: "Gallery",     icon: <Images className="w-4 h-4" />   },
-        { to: "/pricing",   label: "Pricing",     icon: <CreditCard className="w-4 h-4" />},
+        { to: "/", label: "Home", icon: <Home className="w-4 h-4" /> },
+        {
+          to: "/explore",
+          label: "Explore",
+          icon: <Compass className="w-4 h-4" />,
+        },
+        {
+          to: "/templates",
+          label: "Templates",
+          icon: <FileText className="w-4 h-4" />,
+        },
+        {
+          to: "/gallery",
+          label: "Gallery",
+          icon: <Images className="w-4 h-4" />,
+        },
       ];
 
   const isSolid = scrolled || isPreviewPage;
@@ -89,10 +135,12 @@ const Navbar = () => {
         }`}
         style={{
           background: isSolid
-            ? (isPreviewPage ? 'rgba(25, 6, 4, 0.96)' : `rgba(10,2,0,${Math.min(0.96, 0.72 + scrollDepth * 0.004)})`)
-            : 'transparent',
-          backdropFilter: isSolid ? 'blur(20px)' : 'none',
-          WebkitBackdropFilter: isSolid ? 'blur(20px)' : 'none',
+            ? isPreviewPage
+              ? "rgba(25, 6, 4, 0.96)"
+              : `rgba(10,2,0,${Math.min(0.96, 0.72 + scrollDepth * 0.004)})`
+            : "transparent",
+          backdropFilter: isSolid ? "blur(20px)" : "none",
+          WebkitBackdropFilter: isSolid ? "blur(20px)" : "none",
         }}
       >
         {/* Scroll progress bar — decorative, hidden from screen readers */}
@@ -103,24 +151,34 @@ const Navbar = () => {
           style={{ width: `${scrollDepth}%`, opacity: scrolled ? 1 : 0 }}
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
+          <div className="flex items-center justify-between h-14 ">
             {/* Logo */}
-            <Link to="/" className="flex items-center group flex-shrink-0" aria-label="Aguaa Home">
-              <img
-                src={logo}
-                alt="Aguaa — Free Marriage Biodata Maker"
-                width="135"
-                height="40"
-                className="h-10 sm:h-11 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:brightness-110"
-              />
+            <Link
+              to="/"
+              className="flex items-center group flex-shrink-0"
+              aria-label="Aguaa Home"
+            >
+              <span className="relative block h-12 w-16 shrink-0 overflow-hidden">
+                <img
+                  src={logo}
+                  alt=""
+                  width="300"
+                  height="220"
+                  className="absolute left-1/2 top-1/2 h-[78px] w-[106px] max-w-none -translate-x-1/2 -translate-y-1/2"
+                />
+              </span>
             </Link>
 
             {/* Desktop links */}
             <div className="hidden md:flex items-center gap-4 lg:gap-6">
               {navLinks.map((link) => (
-                <NavLink key={link.to} to={link.to} end={link.to === "/"} className={linkCls}>
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === "/"}
+                  className={linkCls}
+                >
                   {({ isActive }) => (
                     <>
                       {/* Nav icon — decorative; label is the accessible name */}
@@ -145,7 +203,8 @@ const Navbar = () => {
                     <div className="relative flex-shrink-0">
                       <div className="absolute -inset-[1.5px] rounded-full bg-gradient-to-br from-yellow-600 to-red-700 opacity-80" />
                       <div className="relative w-7 h-7 rounded-full bg-gradient-to-br from-yellow-700 to-red-800 flex items-center justify-center text-white text-xs font-bold">
-                        {(currentUser.name || currentUser.email)?.[0]?.toUpperCase()}
+                        {(currentUser.name ||
+                          currentUser.email)?.[0]?.toUpperCase()}
                       </div>
                     </div>
                     <span className="text-sm text-gray-300 max-w-[110px] truncate leading-none">
@@ -159,10 +218,18 @@ const Navbar = () => {
                 </div>
               ) : (
                 <>
-                  <Button variant="ghost" size="sm" onClick={() => navigate("/login")}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate("/login")}
+                  >
                     Sign In
                   </Button>
-                  <Button variant="gold" size="sm" onClick={() => navigate("/signup")}>
+                  <Button
+                    variant="gold"
+                    size="sm"
+                    onClick={() => navigate("/signup")}
+                  >
                     Get Started Free
                   </Button>
                 </>
@@ -179,11 +246,23 @@ const Navbar = () => {
             >
               <AnimatePresence mode="wait" initial={false}>
                 {mobileOpen ? (
-                  <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                  <motion.span
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
                     <X className="w-6 h-6" />
                   </motion.span>
                 ) : (
-                  <motion.span key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                  <motion.span
+                    key="open"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
                     <Menu className="w-6 h-6" />
                   </motion.span>
                 )}
@@ -204,11 +283,11 @@ const Navbar = () => {
             transition={{ duration: 0.2 }}
             className="fixed top-14 left-0 right-0 z-40 md:hidden"
             style={{
-              background: 'rgba(25, 6, 4, 0.98)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
-              borderBottom: '1px solid rgba(184,134,11,0.2)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+              background: "rgba(25, 6, 4, 0.98)",
+              backdropFilter: "blur(24px)",
+              WebkitBackdropFilter: "blur(24px)",
+              borderBottom: "1px solid rgba(184,134,11,0.2)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
             }}
           >
             <div className="px-4 py-3 flex flex-col gap-1">
@@ -220,9 +299,10 @@ const Navbar = () => {
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all
-                     ${isActive
-                       ? "bg-yellow-900/20 text-yellow-400 border border-yellow-800/30"
-                       : "text-gray-300 hover:text-yellow-300 hover:bg-white/[0.04]"
+                     ${
+                       isActive
+                         ? "bg-yellow-900/20 text-yellow-400 border border-yellow-800/30"
+                         : "text-gray-300 hover:text-yellow-300 hover:bg-white/[0.04]"
                      }`
                   }
                 >
@@ -242,24 +322,50 @@ const Navbar = () => {
                       <div className="relative flex-shrink-0">
                         <div className="absolute -inset-[1.5px] rounded-full bg-gradient-to-br from-yellow-600 to-red-700 opacity-70" />
                         <div className="relative w-8 h-8 rounded-full bg-gradient-to-br from-yellow-700 to-red-800 flex items-center justify-center text-white text-sm font-bold">
-                          {(currentUser.name || currentUser.email)?.[0]?.toUpperCase()}
+                          {(currentUser.name ||
+                            currentUser.email)?.[0]?.toUpperCase()}
                         </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-white text-sm font-medium truncate">{currentUser.name || 'User'}</p>
-                        <p className="text-gray-300 text-xs truncate">{currentUser.email}</p>
+                        <p className="text-white text-sm font-medium truncate">
+                          {currentUser.name || "User"}
+                        </p>
+                        <p className="text-gray-300 text-xs truncate">
+                          {currentUser.email}
+                        </p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={handleLogout} className="w-full justify-center">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLogout}
+                      className="w-full justify-center"
+                    >
                       <LogOut className="w-4 h-4" /> Sign Out
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button variant="ghost" size="sm" onClick={() => { navigate("/login"); setMobileOpen(false); }} className="w-full justify-center">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        navigate("/login");
+                        setMobileOpen(false);
+                      }}
+                      className="w-full justify-center"
+                    >
                       Sign In
                     </Button>
-                    <Button variant="gold" size="sm" onClick={() => { navigate("/signup"); setMobileOpen(false); }} className="w-full justify-center">
+                    <Button
+                      variant="gold"
+                      size="sm"
+                      onClick={() => {
+                        navigate("/signup");
+                        setMobileOpen(false);
+                      }}
+                      className="w-full justify-center"
+                    >
                       Get Started Free
                     </Button>
                   </>

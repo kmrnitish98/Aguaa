@@ -1,156 +1,75 @@
-import React from 'react';
+import { useId, useState } from 'react';
+import { Flower2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Heart, ChevronRight, Shield, Lock, Sparkles, Mail, Share2 } from 'lucide-react';
+import logo from '../../assets/aguaa-logo-r.webp';
 
-const Footer = () => {
+const sections = [
+  ['Explore', [
+    ['/', 'Home'], ['/explore', 'Verified profiles'], ['/templates', 'Biodata templates'],
+    ['/gallery', 'Wedding gallery'], ['/pricing', 'Free & premium plans'], ['/about', 'About AGUAA'],
+  ]],
+  ['Biodata guides', [
+    ['/hindi-biodata-maker', 'Hindi biodata (हिंदी)'], ['/biodata-format-for-marriage', 'Marriage biodata formats'],
+    ['/biodata-pdf-download', 'Download a biodata PDF'], ['/muslim-marriage-biodata', 'Nikah biodata'],
+    ['/bihar-up-shaadi-biodata', 'Bihar & UP biodata'],
+  ]],
+  ['Help & policies', [
+    ['/contact', 'Contact & support'], ['/privacy', 'Privacy policy'],
+    ['/terms', 'Terms of service'], ['/refund', 'Refund policy'],
+  ]],
+];
+
+const serif = { fontFamily: '"Cormorant Garamond", Georgia, serif' };
+const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300';
+
+function FooterGroup({ heading, links }) {
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
   return (
-    <footer className="bg-[#0a0500] pt-16 pb-10 border-t border-[#d4a017]/20 relative overflow-hidden font-['DM_Sans',sans-serif]">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#d4a017]/50 to-transparent" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          
-          {/* Brand Col */}
-          <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4 group inline-flex">
-              <Heart className="w-7 h-7 text-[#d4a017] fill-current group-hover:text-[#f0c040] transition-colors" />
-              <span
-                className="text-2xl font-bold text-white tracking-wider group-hover:text-[#f5ead0] transition-colors"
-                style={{ fontFamily: 'Cormorant Garamond, serif' }}
-              >
-                Aguaa
-              </span>
+    <nav className="border-b border-[#51333b] pb-2 md:border-0 md:pb-0" aria-label={`Footer: ${heading}`}>
+      <h2 className="text-[24px] font-semibold leading-tight text-[#f6e5ca] md:mb-4" style={serif}>
+        <span className="hidden md:inline">{heading}</span>
+        <button type="button" aria-expanded={expanded} aria-controls={panelId}
+          onClick={() => setExpanded(open => !open)}
+          className={`flex min-h-12 w-full items-center justify-between text-left md:hidden ${focus}`}>
+          {heading}<span aria-hidden="true" className="text-lg text-[#d9b675]">{expanded ? '−' : '+'}</span>
+        </button>
+      </h2>
+      <ul id={panelId} className={expanded ? 'block' : 'hidden md:block'}>
+        {links.map(([to, label]) => (
+          <li key={to}>
+            <Link to={to} className={`inline-block rounded-sm py-1.5 text-[15px] leading-5 text-[#deced0] underline-offset-4 hover:text-white hover:underline ${focus}`}>{label}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-[#654039] bg-[#210f14] text-[#f8eee2]" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+        <div aria-hidden="true" className="flex items-center gap-3 pt-6 text-[#b28c56]">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#71553c]" />
+          <Flower2 size={16} strokeWidth={1.4} />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#71553c]" />
+        </div>
+        <div className="grid gap-y-9 py-10 lg:grid-cols-[1fr_2fr] lg:gap-14 lg:py-14">
+          <div>
+            <Link to="/" aria-label="AGUAA home" className={`relative block h-16 w-20 overflow-hidden rounded-sm ${focus}`}>
+              <img src={logo} alt="" width="300" height="220" className="absolute left-1/2 top-1/2 h-[100px] w-[136px] max-w-none -translate-x-1/2 -translate-y-1/2" />
             </Link>
-            <p className="text-[#a89060] text-sm leading-relaxed mb-5 font-light">
-              India's trusted marriage biodata maker. Serving families in Bihar, Uttar Pradesh, and Jharkhand with dignified, print-ready matrimonial biodatas.
-            </p>
-            <p className="text-xs text-[#d4af37] italic font-medium">
-              "Dil Se Rishta, Vishwas Se Shaadi"
-            </p>
+            <p className="mt-4 max-w-xs text-[26px] font-semibold leading-tight text-[#f6e5ca]" style={serif}>Dil Se Rishta, Vishwas Se Shaadi.</p>
+            <p className="mt-3 max-w-[30ch] text-[15px] leading-6 text-[#d6c3c6]">Create your marriage biodata in Hindi or English.</p>
+            <Link to="/create" className={`mt-5 inline-flex min-h-11 items-center rounded-lg border border-[#c4a168] px-5 text-sm font-semibold text-[#f3d99f] hover:bg-[#39232a] ${focus}`}>Create Biodata</Link>
           </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-white font-medium mb-4 uppercase tracking-wider text-xs">
-              Quick Navigation
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/explore" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Explore Verified Profiles
-                </Link>
-              </li>
-              <li>
-                <Link to="/templates" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Biodata Templates
-                </Link>
-              </li>
-              <li>
-                <Link to="/gallery" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Wedding Photo Gallery
-                </Link>
-              </li>
-              <li>
-                <Link to="/pricing" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Free &amp; Premium Plans
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> About Aguaa Platform
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Biodata Formats & Guides (Crucial for Internal Linking) */}
-          <div>
-            <h4 className="text-white font-medium mb-4 uppercase tracking-wider text-xs">
-              Biodata Formats &amp; Guides
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/hindi-biodata-maker" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Hindi Biodata Maker (हिंदी)
-                </Link>
-              </li>
-              <li>
-                <Link to="/biodata-format-for-marriage" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Biodata Format for Boy &amp; Girl
-                </Link>
-              </li>
-              <li>
-                <Link to="/biodata-pdf-download" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Biodata PDF Download (Free)
-                </Link>
-              </li>
-              <li>
-                <Link to="/muslim-marriage-biodata" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Muslim Marriage Biodata (Nikah)
-                </Link>
-              </li>
-              <li>
-                <Link to="/bihar-up-shaadi-biodata" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Bihar &amp; UP Shaadi Biodata
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal & Support */}
-          <div>
-            <h4 className="text-white font-medium mb-4 uppercase tracking-wider text-xs">
-              Trust &amp; Legal
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/privacy" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link to="/refund" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Refund Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-[#a89060] hover:text-[#f0c040] transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4a017]" /> Contact &amp; Support
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-[#d4a017]/20 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#a89060]">
-          <p>© {new Date().getFullYear()} Aguaa (https://myaguaa.in). All rights reserved.</p>
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5 text-[#d4a017]" /> Bank-Grade Privacy
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <Lock className="w-3.5 h-3.5 text-[#d4a017]" /> 256-Bit SSL Encrypted
-            </span>
+          <div className="grid content-start gap-x-5 md:grid-cols-3">
+            {sections.map(([heading, links]) => <FooterGroup key={heading} heading={heading} links={links} />)}
           </div>
         </div>
-
+        <div className="border-t border-[#51333b] py-5 text-[13px] text-[#c8b4b9] text-center">© {new Date().getFullYear()} AGUAA. All rights reserved.</div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
