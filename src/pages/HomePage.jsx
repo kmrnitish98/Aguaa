@@ -203,8 +203,6 @@ const HomePage = () => {
     return false;
   });
 
-  const videoRefs = useRef([]);
-
   // Listen for viewport changes across mobile/tablet (< 1024px) and desktop (>= 1024px)
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -228,7 +226,7 @@ const HomePage = () => {
     };
   }, []);
 
-  // Desktop only: 5s interval to rotate active accordion panel while all 4 videos play
+  // Desktop only: 5s interval to rotate active accordion panel
   useEffect(() => {
     if (!isDesktop) return;
     const interval = setInterval(() => {
@@ -236,32 +234,6 @@ const HomePage = () => {
     }, 5000);
     return () => clearInterval(interval);
   }, [isDesktop]);
-
-  // Synchronize video playback on desktop
-  useEffect(() => {
-    if (!isDesktop) return;
-    videoRefs.current.forEach((video) => {
-      if (!video) return;
-      video.muted = true;
-      video.loop = true;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {});
-      }
-    });
-  }, [isDesktop, activeBg]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    const currentVideos = videoRefs.current;
-    return () => {
-      currentVideos.forEach((video) => {
-        if (video) {
-          video.pause();
-        }
-      });
-    };
-  }, []);
 
   // Slide navigation handlers for mobile/tablet carousel
   const goToNextSlide = useCallback(() => {
@@ -330,7 +302,7 @@ const HomePage = () => {
       <section className="relative min-h-screen flex items-center pt-8 pb-[56px] lg:pb-[96px] lg:pt-16 overflow-hidden">
         {/* ================= HERO BACKGROUND: RESPONSIVE VIDEO PRESENTATION ================= */}
         {isDesktop ? (
-          /* Desktop (1024px+): Original 4-Column Accordion (all 4 videos simultaneous) */
+          /* Desktop (1024px+): Four panels with video playback in the active panel */
           <div className="absolute inset-0 z-0 flex w-full h-full overflow-hidden opacity-90">
             {BACKGROUND_VIDEOS.map((src, i) => (
               <div
@@ -340,17 +312,23 @@ const HomePage = () => {
                   if (isDesktop) setActiveBg(i);
                 }}
               >
-                <video
-                  ref={(el) => (videoRefs.current[i] = el)}
-                  src={src}
-                  poster={BACKGROUND_POSTERS[i]}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  className="absolute inset-0 w-full h-full object-cover scale-105"
-                />
+                {activeBg === i ? (
+                  <video
+                    src={src}
+                    poster={BACKGROUND_POSTERS[i]}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="absolute inset-0 w-full h-full object-cover scale-105"
+                  />
+                ) : (
+                  <img
+                    src={BACKGROUND_POSTERS[i]}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-cover scale-105"
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0f0a00]/90 via-[#0f0a00]/40 to-[#0f0a00]/80" />
               </div>
             ))}
