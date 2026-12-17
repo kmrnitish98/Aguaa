@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { useLang } from '../../context/LanguageContext';
+import { useLang } from '@/hooks/useLang';
 
 const StepIndicator = ({ currentStep }) => {
   const { t } = useLang();

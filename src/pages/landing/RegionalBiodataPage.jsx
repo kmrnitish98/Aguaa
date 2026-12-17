@@ -61,7 +61,7 @@ const RegionalBiodataPage = () => {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to={currentUser ? '/create' : '/signup'}>
+            <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
               <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base shadow-[0_0_25px_rgba(212,160,23,0.35)]">
                 <Sparkles className="w-5 h-5 mr-2" />
                 Create Regional Biodata Free
@@ -226,7 +226,7 @@ const RegionalBiodataPage = () => {
           <p className="text-[#d8c8b0] text-sm sm:text-base max-w-xl mx-auto mb-6">
             Create an honorable, culturally aligned shaadi biodata for your family today. Free, fast, and completely secure.
           </p>
-          <Link to={currentUser ? '/create' : '/signup'}>
+          <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
             <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base">
               Create Biodata Now
             </Button>

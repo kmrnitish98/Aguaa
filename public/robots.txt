@@ -7,6 +7,8 @@ Allow: /explore
 Allow: /profile/
 Allow: /about
 Allow: /pricing
+Allow: /templates
+Allow: /blog
 Allow: /gallery
 Allow: /contact
 Allow: /privacy
@@ -41,6 +43,8 @@ Allow: /explore
 Allow: /profile/
 Allow: /about
 Allow: /pricing
+Allow: /templates
+Allow: /blog
 Allow: /gallery
 Allow: /contact
 Allow: /privacy

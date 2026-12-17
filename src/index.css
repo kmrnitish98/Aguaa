@@ -130,16 +130,18 @@
       display: none !important;
     }
 
-    /* PDF Page break controls — viewport-relative height prevents any overflow onto extra footer pages */
+    /* PDF Page break controls — A4 proportions without clipping overflow or spawning blank pages */
     .pdf-page {
-      width: 100% !important;
+      width: 210mm !important;
       max-width: 210mm !important;
-      height: 100vh !important;
-      max-height: 100vh !important;
+      min-height: 296mm !important;
+      height: auto !important;
       margin: 0 auto !important;
       position: relative !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
       page-break-after: always !important;

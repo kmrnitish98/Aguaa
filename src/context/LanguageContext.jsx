@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { LanguageContext } from './contexts';
 
 // ─── Translation Dictionary ─────────────────────────────────────────
 const translations = {
@@ -153,6 +154,7 @@ const translations = {
     partnerPreferences: 'Partner Preferences',
     // ── Step 5 ──
     profileGallery: 'Profile Gallery',
+    profileGalleryDesc: 'Add up to 4 portrait photos (Optional)',
     jpgPngLimit: 'JPG, PNG up to 5MB',
     clickOrDrag: 'Click to upload or drag & drop',
     addImage: 'Add Image',
@@ -164,7 +166,7 @@ const translations = {
     privateProfile: 'Private Profile',
     publicDesc: 'Your biodata will appear in public listings and be shareable via link.',
     privateDesc: 'Only people with the direct link can view your biodata.',
-    almostDone: '✦ Almost done! Click "Save Biodata" to publish your premium biodata profile.',
+    almostDone: '✦ Almost done! Click "Save Biodata" to save your biodata safely.',
     // AI Assist
     aiGenerate: '✨ Generate',
     aiImprove: '✨ Improve',
@@ -343,6 +345,7 @@ const translations = {
     partnerPreferences: 'जीवनसाथी की प्राथमिकताएं',
     // ── Step 5 ──
     profileGallery: 'प्रोफाइल गैलरी',
+    profileGalleryDesc: 'अधिकतम 4 पोर्ट्रेट फ़ोटो चुनें (वैकल्पिक)',
     jpgPngLimit: 'JPG, PNG अधिकतम 5MB',
     clickOrDrag: 'क्लिक करें या ड्रैग एवं ड्रॉप करें',
     addImage: 'फोटो जोड़ें',
@@ -354,7 +357,7 @@ const translations = {
     privateProfile: 'निजी प्रोफाइल',
     publicDesc: 'आपका बायोडाटा सार्वजनिक सूची में दिखेगा और लिंक से साझा किया जा सकेगा।',
     privateDesc: 'केवल सीधे लिंक वाले लोग ही आपका बायोडाटा देख सकेंगे।',
-    almostDone: '✦ लगभग हो गया! अपना प्रीमियम बायोडाटा प्रकाशित करने के लिए "बायोडाटा सेव करें" पर क्लिक करें।',
+    almostDone: '✦ लगभग हो गया! अपना बायोडाटा सुरक्षित सहेजने के लिए "बायोडाटा सहेजें" पर क्लिक करें।',
     // AI Assist
     aiGenerate: '✨ बनाएं',
     aiImprove: '✨ सुधारें',
@@ -383,9 +386,6 @@ const translations = {
     optional: 'वैकल्पिक',
   },
 };
-
-// ─── Context ─────────────────────────────────────────────────────────
-const LanguageContext = createContext(null);
 
 export const LanguageProvider = ({ children }) => {
   const [lang, setLang] = useState(() => {
@@ -418,10 +418,4 @@ export const LanguageProvider = ({ children }) => {
   );
 };
 
-export const useLang = () => {
-  const ctx = useContext(LanguageContext);
-  if (!ctx) throw new Error('useLang must be used within LanguageProvider');
-  return ctx;
-};
-
-export default LanguageContext;
+export default LanguageProvider;

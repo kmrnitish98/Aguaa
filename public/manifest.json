@@ -1,7 +1,7 @@
 {
-  "name": "Aguaa — India's Trusted Marriage Biodata Platform",
+  "name": "AGUAA Marriage Biodata Maker",
   "short_name": "Aguaa",
-  "description": "Create beautiful shaadi biodata online. India's #1 matrimonial biodata maker for Bihar, UP & Jharkhand families. Dil Se Rishta, Vishwas Se Shaadi.",
+  "description": "Create a marriage biodata, select a design and download your PDF.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "theme_color": "#d4a017",
   "orientation": "portrait-primary",
   "lang": "en-IN",
-  "categories": ["lifestyle", "social", "utilities"],
+  "categories": [
+    "lifestyle",
+    "social",
+    "utilities"
+  ],
   "dir": "ltr",
   "shortcuts": [
     {
@@ -17,21 +21,24 @@
       "short_name": "Create",
       "description": "Create your marriage biodata instantly",
       "url": "/create",
-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/logo.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Explore Profiles",
       "short_name": "Explore",
       "description": "Browse marriage biodata profiles",
       "url": "/explore",
-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Pricing",
-      "short_name": "Plans",
-      "description": "View our plans and pricing",
-      "url": "/pricing",
-      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/logo.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "icons": [
@@ -66,7 +73,7 @@
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Aguaa — Create Marriage Biodata"
+      "label": "Aguaa \u2014 Create Marriage Biodata"
     }
   ],
   "related_applications": [],

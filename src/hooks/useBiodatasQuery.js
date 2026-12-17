@@ -20,7 +20,7 @@
 
 import { useState, useCallback } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { getPublicBiodatas } from '../api/biodata';
+import { getPublicBiodatas } from '@/services/biodataService';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { CACHE, PAGINATION, TIMEOUTS } from '../constants/limits';
 import { useDebounce } from './useDebounce';

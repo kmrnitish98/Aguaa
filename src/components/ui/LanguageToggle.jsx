@@ -1,4 +1,4 @@
-import { useLang } from '../../context/LanguageContext';
+import { useLang } from '@/hooks/useLang';
 
 // LanguageToggle — EN | हिंदी switcher
 

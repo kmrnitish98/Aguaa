@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, CheckCircle, XCircle, AlertTriangle, Info } from 'lucide-react';
-import { useToasts } from '../../context/ToastContext';
+import { useToasts } from '@/hooks/useToast';
 
 /* ── Per-type visual config ──────────────────────────────────────────────── */
 const CONFIG = {

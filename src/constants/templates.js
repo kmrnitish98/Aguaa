@@ -81,11 +81,11 @@ export const OFFICIAL_TEMPLATES = [
 
 /* ─── Lazy Loaded Component Map ─────────────────────────────── */
 export const TEMPLATE_COMPONENTS = {
-  'default': lazy(() => import('../components/biodata/BiodataPDFTemplate')),
-  'royal-gold': lazy(() => import('../components/biodata/templates/TemplateRoyalMaharaja')),
-  'elegant-minimal': lazy(() => import('../components/biodata/templates/TemplateModernMinimal')),
-  'floral-wedding': lazy(() => import('../components/biodata/templates/TemplateFloralWedding')),
-  'modern-premium': lazy(() => import('../components/biodata/templates/TemplatePremiumDark')),
+  'default': lazy(() => import('@/features/templates/components/BiodataPDFTemplate')),
+  'royal-gold': lazy(() => import('@/features/templates/components/templates/TemplateRoyalMaharaja')),
+  'elegant-minimal': lazy(() => import('@/features/templates/components/templates/TemplateModernMinimal')),
+  'floral-wedding': lazy(() => import('@/features/templates/components/templates/TemplateFloralWedding')),
+  'modern-premium': lazy(() => import('@/features/templates/components/templates/TemplatePremiumDark')),
 };
 
 /* ─── Legacy & Historical Template ID Aliases ───────────────── */

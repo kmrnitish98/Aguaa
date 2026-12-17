@@ -11,7 +11,7 @@ export const nameRules = {
   minLength: { value: 2, message: 'Name must be at least 2 characters' },
   maxLength: { value: 60, message: 'Name must be under 60 characters' },
   pattern: {
-    value: /^[a-zA-Z\u0900-\u097F\s'-]+$/,
+    value: /^[\p{L}\p{M}\s'-]+$/u,
     message: 'Name can only contain letters, spaces, hyphens and apostrophes',
   },
 };
@@ -22,7 +22,24 @@ export const mobileRules = {
     if (!value || !value.trim()) return 'Mobile number is required';
     const cleaned = value.replace(/[\s-]/g, '');
     const valid = /^(?:\+91|0)?[6-9]\d{9}$/.test(cleaned);
-    return valid || 'Please enter a valid 10-digit mobile number';
+    return valid || 'Please enter a valid 10-digit Indian mobile number';
+  },
+};
+
+export const dobRules = {
+  required: 'Date of birth is required',
+  validate: (value) => {
+    if (!value || !String(value).trim()) return 'Date of birth is required';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return 'Please enter a valid date of birth';
+    const today = new Date();
+    if (d > today) return 'Date of birth cannot be in the future';
+    let age = today.getFullYear() - d.getFullYear();
+    const m = today.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age -= 1;
+    if (age < 18) return 'Applicant must be at least 18 years old';
+    if (age > 90) return 'Please enter a valid date of birth';
+    return true;
   },
 };
 

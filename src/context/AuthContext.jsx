@@ -25,14 +25,12 @@
  *   const { currentUser, login, logout, loading } = useAuth();
  */
 
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { getMe, logout as apiLogout } from '../api/auth';
-import { AUTH_EXPIRED_EVENT } from '../api/http';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { getMe, logout as apiLogout } from '@/services/authService';
+import { AUTH_EXPIRED_EVENT } from '@/services/http';
 import { AUTH } from '../constants/limits';
 import logger from '../lib/logger';
-
-// ── Context ──────────────────────────────────────────────────────────────────
-export const AuthContext = createContext(null);
+import { AuthContext } from './contexts';
 
 // ── Provider ─────────────────────────────────────────────────────────────────
 export const AuthProvider = ({ children }) => {
@@ -98,7 +96,8 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(null);
       // Navigate to login — use window.location to avoid Router coupling
       if (!window.location.pathname.startsWith('/login')) {
-        window.location.replace('/login?reason=session_expired');
+        const target = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.location.replace(`/login?reason=session_expired&redirect=${encodeURIComponent(target)}`);
       }
     };
 
@@ -135,22 +134,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-// ── Hook ─────────────────────────────────────────────────────────────────────
-/**
- * useAuth — reads auth state from AuthContext.
- * Must be used inside <AuthProvider>.
- * API is identical to the old useAuth() hook — zero breaking changes.
- *
- * @returns {{ currentUser, loading, login, logout, isEmailVerified }}
- */
-export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx && import.meta.env.DEV) {
-    throw new Error('useAuth() must be used inside <AuthProvider>. Check your component tree.');
-  }
-  return ctx;
 };
 
 export default AuthProvider;

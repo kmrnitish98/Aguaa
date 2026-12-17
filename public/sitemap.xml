@@ -67,6 +67,22 @@
     <priority>0.90</priority>
   </url>
 
+  <!-- Templates Page -->
+  <url>
+    <loc>https://myaguaa.in/templates</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- Blog & Guides -->
+  <url>
+    <loc>https://myaguaa.in/blog</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
   <!-- Templates Gallery -->
   <url>
     <loc>https://myaguaa.in/gallery</loc>

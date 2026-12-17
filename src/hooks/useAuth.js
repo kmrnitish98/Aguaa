@@ -1,11 +1,16 @@
+import { useContext } from 'react';
+import { AuthContext } from '@/context/contexts';
+
 /**
- * useAuth.js — Auth hook (re-export from AuthContext).
+ * useAuth — reads auth state from AuthContext.
+ * Must be used inside <AuthProvider>.
  *
- * All existing imports of `useAuth` from this file continue to work.
- * The actual implementation now lives in src/context/AuthContext.jsx
- * so auth state is a singleton shared across all components.
- *
- * @deprecated Direct import from hooks/useAuth.js still works,
- *   but prefer: import { useAuth } from '../context/AuthContext';
+ * @returns {{ currentUser: object|null, loading: boolean, login: Function, logout: Function, isEmailVerified: boolean }}
  */
-export { useAuth } from '../context/AuthContext';
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx && import.meta.env.DEV) {
+    throw new Error('useAuth() must be used inside <AuthProvider>. Check your component tree.');
+  }
+  return ctx;
+};

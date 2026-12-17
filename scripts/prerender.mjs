@@ -19,7 +19,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import https from 'https';
+
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -34,102 +34,8 @@ if (!fs.existsSync(BASE_SHELL_PATH)) {
 
 const baseShell = fs.readFileSync(BASE_SHELL_PATH, 'utf8');
 
-function sanitizePublicBiodata(b) {
-  if (!b || typeof b !== 'object') return null;
-
-  // Clone preferences without contact details or private fields
-  const safePreferences = b.preferences ? { ...b.preferences } : {};
-  delete safePreferences.contactPhone;
-  delete safePreferences.contactEmail;
-  delete safePreferences.contactName;
-  delete safePreferences.phone;
-  delete safePreferences.email;
-
-  // Clone personalInfo without any direct phone/email if present
-  const safePersonalInfo = b.personalInfo ? { ...b.personalInfo } : {};
-  delete safePersonalInfo.phone;
-  delete safePersonalInfo.email;
-  delete safePersonalInfo.contactNumber;
-
-  return {
-    _id: b._id,
-    shortId: b.shortId,
-    templateId: b.templateId,
-    photoURL: b.photoURL || '',
-    photoPublicId: b.photoPublicId || '',
-    photos: Array.isArray(b.photos) ? b.photos : [],
-    personalInfo: safePersonalInfo,
-    educationInfo: b.educationInfo || {},
-    familyInfo: b.familyInfo || {},
-    preferences: safePreferences,
-    createdAt: b.createdAt,
-    updatedAt: b.updatedAt,
-  };
-}
-
-function fetchPublicBiodatas() {
-  return new Promise((resolve) => {
-    // Increased timeout to 25s (25000ms) to accommodate Render cold start during builds
-    const req = https.get('https://aguaa-bkd.onrender.com/api/biodata/public?page=1&limit=12', { timeout: 25000 }, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try {
-          const parsed = JSON.parse(data);
-          const rawList = Array.isArray(parsed) ? parsed : (parsed.biodatas || parsed.data || []);
-          const sanitizedList = rawList.map(sanitizePublicBiodata).filter(Boolean);
-          const pagination = parsed.pagination || {
-            currentPage: 1,
-            totalPages: Math.ceil(sanitizedList.length / 12) || 1,
-            totalProfiles: parsed.total || sanitizedList.length,
-            limit: 12,
-          };
-          resolve({ biodatas: sanitizedList, pagination });
-        } catch {
-          resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } });
-        }
-      });
-    });
-    req.on('error', () => resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } }));
-    req.on('timeout', () => {
-      req.destroy();
-      resolve({ biodatas: [], pagination: { currentPage: 1, totalPages: 1, totalProfiles: 0, limit: 12 } });
-    });
-  });
-}
-
-function calculateAge(dob) {
-  if (!dob) return null;
-  const match = String(dob).match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/) || String(dob).match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
-  if (match) {
-    const isDmy = match[3] && match[3].length === 4;
-    const year = isDmy ? parseInt(match[3]) : parseInt(match[1]);
-    const month = (isDmy ? parseInt(match[2]) : parseInt(match[2])) - 1;
-    const day = isDmy ? parseInt(match[1]) : parseInt(match[3]);
-    const birth = new Date(year, month, day);
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    const m = now.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
-    return age >= 18 && age <= 100 ? age : null;
-  }
-  return null;
-}
-
-function slugify(name) {
-  return String(name || 'profile').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'profile';
-}
-
-function getProfileSlug(b) {
-  const name = slugify(b.personalInfo?.fullName);
-  const age = calculateAge(b.personalInfo?.dob);
-  const id = b.shortId || (b._id ? String(b._id).substring(0, 8) : 'profile');
-  return age ? `${name}-${age}-${id}` : `${name}-${id}`;
-}
-
-const { biodatas: publicBiodatas, pagination: publicPagination } = await fetchPublicBiodatas();
-console.log(`[SSG] Fetched ${publicBiodatas.length} real public biodatas for Explore pre-rendering.`);
-
+// Public profiles are requested at runtime so visibility changes do not
+// leave names, photos or biodata in the static build.
 // Header and Footer snippets for pre-rendered pages
 const PRE_HEADER = `
 <header style="background:#0f0a00; border-bottom:1px solid rgba(212,160,23,0.2); padding:12px 20px; display:flex; justify-content:space-between; align-items:center;">
@@ -139,11 +45,10 @@ const PRE_HEADER = `
   <nav aria-label="Main Navigation" style="display:flex; gap:16px; font-family:sans-serif; font-size:14px;">
     <a href="/" style="color:#d4af37; text-decoration:none;">Home</a>
     <a href="/explore" style="color:#d4af37; text-decoration:none;">Explore</a>
-    <a href="/gallery" style="color:#d4af37; text-decoration:none;">Templates</a>
+    <a href="/templates" style="color:#d4af37; text-decoration:none;">Templates</a>
     <a href="/hindi-biodata-maker" style="color:#d4af37; text-decoration:none;">Hindi Biodata</a>
     <a href="/biodata-format-for-marriage" style="color:#d4af37; text-decoration:none;">Formats</a>
     <a href="/biodata-pdf-download" style="color:#d4af37; text-decoration:none;">PDF Download</a>
-    <a href="/pricing" style="color:#d4af37; text-decoration:none;">Pricing</a>
     <a href="/about" style="color:#d4af37; text-decoration:none;">About</a>
     <a href="/contact" style="color:#d4af37; text-decoration:none;">Contact</a>
   </nav>
@@ -285,7 +190,7 @@ const ROUTES_CONFIG = [
   {
     path: 'bihar-up-shaadi-biodata',
     title: 'Bihar & UP Shaadi Biodata Maker | Rishta CV - Aguaa',
-    description: 'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Find verified matrimonial alliances.',
+    description: 'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Create a PDF to share with family.',
     canonical: 'https://myaguaa.in/bihar-up-shaadi-biodata',
     h1: 'Bihar, UP & Jharkhand Shaadi Biodata Maker — Aguaa',
     content: `
@@ -297,7 +202,7 @@ const ROUTES_CONFIG = [
       </div>
       <section style="background:rgba(31,21,0,0.6); padding:24px; border-radius:12px; margin-bottom:24px; border:1px solid rgba(212,160,23,0.2);">
         <h2 style="font-size:22px; color:#f0c040;">The Role of the Aguaa in North Indian Weddings</h2>
-        <p>In Bhojpuri, Maithili, Magahi, and Awadhi culture, an "Aguaa" is the trusted family mediator who introduces bride and groom families. Aguaa brings this rich custom online with bank-grade privacy and verified profiles.</p>
+        <p>In Bhojpuri, Maithili, Magahi, and Awadhi culture, an "Aguaa" is the trusted family mediator who introduces bride and groom families. Aguaa brings this rich custom online with optional public listing and downloadable PDFs.</p>
       </section>
       <section style="background:rgba(31,21,0,0.6); padding:24px; border-radius:12px; margin-bottom:24px; border:1px solid rgba(212,160,23,0.2);">
         <h2 style="font-size:22px; color:#f0c040;">Regional Hubs Served</h2>
@@ -332,37 +237,6 @@ const ROUTES_CONFIG = [
         Browse publicly shared matrimonial biodata profiles from Bihar, Uttar Pradesh, and Jharkhand. Connect with prospective life partners or create your own print-ready marriage biodata.
       </p>
 
-      ${publicBiodatas.length > 0 ? `
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:20px; margin:32px 0;">
-        ${publicBiodatas.map((b) => {
-          const name = b.personalInfo?.fullName || 'Matrimonial Profile';
-          const city = b.personalInfo?.city || '';
-          const caste = b.personalInfo?.caste || '';
-          const occ = b.educationInfo?.occupation || b.educationInfo?.highestQualification || '';
-          const age = calculateAge(b.personalInfo?.dob);
-          const slug = getProfileSlug(b);
-          const photo = b.photoURL;
-          return `
-          <div style="background:rgba(20,8,0,0.85); border:1px solid rgba(212,160,23,0.3); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 20px rgba(0,0,0,0.4);">
-            ${photo ? `
-            <div style="width:100%; height:260px; overflow:hidden; background:#120700;">
-              <img src="${photo}" alt="${name}" width="300" height="260" loading="lazy" style="width:100%; height:100%; object-fit:cover;" />
-            </div>` : `
-            <div style="width:100%; height:200px; background:linear-gradient(135deg, #1f1000, #2d1800); display:flex; align-items:center; justify-content:center; color:#d4af37; font-size:24px; font-weight:bold;">
-              ${name.charAt(0)}
-            </div>`}
-            <div style="padding:18px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
-              <div>
-                <h2 style="font-size:18px; color:#f0c040; margin:0 0 6px 0; font-family:serif;">${name}${age ? `, ${age}` : ''}</h2>
-                <p style="font-size:13px; color:#c4b5a0; margin:0 0 4px 0;">${city}${caste ? ` • ${caste}` : ''}</p>
-                ${occ ? `<p style="font-size:13px; color:#e6d5bc; margin:0 0 14px 0; font-weight:500;">${occ}</p>` : ''}
-              </div>
-              <a href="/profile/${slug}" style="display:block; text-align:center; background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:9px 16px; border-radius:24px; font-weight:bold; font-size:13px; text-decoration:none;">View Full Biodata</a>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>` : ''}
-
       <div style="margin-top:40px; text-align:center; background:rgba(31,21,0,0.6); border:1px solid rgba(212,160,23,0.2); border-radius:20px; padding:32px 20px;">
         <p style="color:#d4af37; font-size:12px; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Your Profile</p>
         <h2 style="font-size:24px; color:#ffffff; margin:0 0 10px 0;">Don't see your match?</h2>
@@ -390,6 +264,18 @@ const ROUTES_CONFIG = [
         <h2 style="font-size:22px; color:#f0c040;">Official Matrimonial Template Collection</h2>
         <p>Aguaa provides 5 official handcrafted templates: Aguaa Classic Royal, Royal Gold, Elegant Minimal, Floral Wedding, and Modern Premium. Every template is 100% free, watermark-free, and calibrated for standard A4 paper printing.</p>
       </section>
+    `,
+  },
+  {
+    path: 'blog',
+    title: 'Marriage Biodata Guides & Blog | Aguaa',
+    description: 'Practical guides on writing Indian marriage biodatas in English and Hindi, choosing family details, and preparing print-ready A4 PDFs.',
+    canonical: 'https://myaguaa.in/blog',
+    h1: 'Marriage Biodata Guides &amp; Articles',
+    content: `
+      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
+        Step-by-step guidance for families writing Hindi, English, and traditional regional marriage biodatas.
+      </p>
     `,
   },
   {
@@ -497,20 +383,6 @@ for (const cfg of ROUTES_CONFIG) {
     } else {
       html = html.replace('</head>', `  ${schemaTag}\n</head>`);
     }
-  }
-
-  // 5c. Inject preloaded explore JSON for client hydration & Googlebot resilience
-  if (cfg.path === 'explore') {
-    const safeInitialDataJson = JSON.stringify({
-      biodatas: publicBiodatas,
-      pagination: publicPagination,
-    })
-      .replace(/</g, '\\u003c')
-      .replace(/>/g, '\\u003e')
-      .replace(/&/g, '\\u0026');
-
-    const exploreDataScript = `<script id="__INITIAL_EXPLORE_DATA__" type="application/json">${safeInitialDataJson}</script>`;
-    html = html.replace('</head>', `  ${exploreDataScript}\n</head>`);
   }
 
   // 6. Pre-rendered Crawlable Content inside <div id="root">

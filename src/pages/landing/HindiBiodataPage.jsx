@@ -61,13 +61,13 @@ const HindiBiodataPage = () => {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to={currentUser ? '/create' : '/signup'}>
+            <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
               <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base shadow-[0_0_25px_rgba(212,160,23,0.35)]">
                 <Sparkles className="w-5 h-5 mr-2" />
                 हिंदी में बायोडाटा बनाएं (Free)
               </Button>
             </Link>
-            <Link to="/gallery">
+            <Link to="/templates">
               <Button variant="outline" size="xl" className="min-h-[48px] px-8 text-base border-[#d4a017]/50 text-[#f0c040]">
                 टेम्प्लेट डिज़ाइन देखें
               </Button>
@@ -196,7 +196,7 @@ const HindiBiodataPage = () => {
               <span>मुस्लिम निकाह बायोडाटा फॉर्मेट</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
-            <Link to="/gallery" className="p-3 rounded-lg bg-[#1a1100] border border-[#d4a017]/20 hover:border-[#f0c040] text-[#f0c040] flex items-center justify-between">
+            <Link to="/templates" className="p-3 rounded-lg bg-[#1a1100] border border-[#d4a017]/20 hover:border-[#f0c040] text-[#f0c040] flex items-center justify-between">
               <span>शाही बायोडाटा टेम्प्लेट गैलरी</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
@@ -216,7 +216,7 @@ const HindiBiodataPage = () => {
           <p className="text-[#d8c8b0] text-sm sm:text-base max-w-xl mx-auto mb-6">
             हजारों संतुष्ट परिवारों का विश्वास। कोई छिपा हुआ शुल्क नहीं। 100% सुरक्षित और निःशुल्क।
           </p>
-          <Link to={currentUser ? '/create' : '/signup'}>
+          <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
             <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base">
               बायोडाटा बनाना शुरू करें (Get Started)
             </Button>

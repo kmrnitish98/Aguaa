@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Loader2 } from 'lucide-react';
-import { useLang } from '../../context/LanguageContext';
+import { useLang } from '@/hooks/useLang';
 import { generateContent, improveContent, translateContent, TONES } from '../../utils/aiAssist';
 
 // ─── AITextarea — Smart editable textarea with AI assistance toolbar ──
@@ -11,7 +11,6 @@ import { generateContent, improveContent, translateContent, TONES } from '../../
 const AITextarea = ({
   label,
   name,
-  register,
   value,
   onChange,
   placeholder,

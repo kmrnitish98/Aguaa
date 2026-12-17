@@ -61,13 +61,13 @@ const BiodataPdfDownloadPage = () => {
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to={currentUser ? '/create' : '/signup'}>
+            <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
               <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base shadow-[0_0_25px_rgba(212,160,23,0.35)]">
                 <Download className="w-5 h-5 mr-2" />
                 Create &amp; Download PDF (Free)
               </Button>
             </Link>
-            <Link to="/gallery">
+            <Link to="/templates">
               <Button variant="outline" size="xl" className="min-h-[48px] px-8 text-base border-[#d4a017]/50 text-[#f0c040]">
                 Preview PDF Templates
               </Button>
@@ -174,7 +174,7 @@ const BiodataPdfDownloadPage = () => {
               <span>Bihar &amp; UP Shaadi Biodata</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
-            <Link to="/gallery" className="p-3 rounded-lg bg-[#1a1100] border border-[#d4a017]/20 hover:border-[#f0c040] text-[#f0c040] flex items-center justify-between">
+            <Link to="/templates" className="p-3 rounded-lg bg-[#1a1100] border border-[#d4a017]/20 hover:border-[#f0c040] text-[#f0c040] flex items-center justify-between">
               <span>Royal Template Gallery</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
@@ -194,7 +194,7 @@ const BiodataPdfDownloadPage = () => {
           <p className="text-[#d8c8b0] text-sm sm:text-base max-w-xl mx-auto mb-6">
             Get your high-definition A4 matrimonial PDF in under 5 minutes. No subscriptions or hidden fees.
           </p>
-          <Link to={currentUser ? '/create' : '/signup'}>
+          <Link to={currentUser ? '/create' : '/signup?redirect=%2Fcreate'}>
             <Button variant="gold" size="xl" className="min-h-[48px] px-8 text-base">
               Start Free PDF Creation
             </Button>

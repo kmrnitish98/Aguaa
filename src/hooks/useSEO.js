@@ -86,12 +86,10 @@ export function useSEO(pageOrConfig) {
     const {
       title,
       description,
-      keywords,
       canonical,
       ogType = 'website',
       noIndex = false,
       breadcrumb,
-      schema,
     } = config;
 
     // ── Title ──────────────────────────────────────────────

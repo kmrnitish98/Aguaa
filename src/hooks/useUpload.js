@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { apiUploadPhoto } from '../api/client';
+import { uploadPhoto as apiUploadPhoto } from '@/services/biodataService';
 
 export const useUpload = () => {
   const [progress, setProgress] = useState(0);

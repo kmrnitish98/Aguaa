@@ -29,7 +29,7 @@ export const PAGE_SEO = {
   '/': {
     title: 'Free Marriage Biodata Maker | Shaadi Biodata - Aguaa',
     description:
-      'Create beautiful marriage biodata in 5 mins. Free PDF download, WhatsApp sharing & verified profiles for Bihar, UP & Jharkhand. Make your shaadi biodata now!',
+      'Create marriage biodata for free. Choose a design, add your details and download a PDF to share with your family.',
     canonical: 'https://myaguaa.in/',
     ogType: 'website',
     schema: 'home',
@@ -90,7 +90,7 @@ export const PAGE_SEO = {
   '/bihar-up-shaadi-biodata': {
     title: 'Bihar & UP Shaadi Biodata Maker | Rishta CV - Aguaa',
     description:
-      'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Find verified matrimonial alliances.',
+      'Trusted marriage biodata maker for Bihar, UP & Jharkhand families. Traditional gotra, nanihal & kul details with royal themes. Create a PDF to share with family.',
     canonical: 'https://myaguaa.in/bihar-up-shaadi-biodata',
     ogType: 'website',
     schema: 'landing',
@@ -116,7 +116,7 @@ export const PAGE_SEO = {
   '/explore': {
     title: 'Explore Marriage Biodata Profiles — Shaadi Rishta | Aguaa',
     description:
-      'Browse thousands of verified marriage biodata profiles on Aguaa. Find the perfect rishta from Bihar, UP, Jharkhand. Search by name, city, religion. Free matchmaking platform.',
+      'Browse public marriage biodata profiles on Aguaa. Find the perfect rishta from Bihar, UP, Jharkhand. Search by name, city, religion. Free matchmaking platform.',
     canonical: 'https://myaguaa.in/explore',
     ogType: 'website',
     schema: 'explore',
@@ -127,9 +127,9 @@ export const PAGE_SEO = {
     ],
   },
   '/templates': {
-    title: 'Marriage Biodata Templates — Free & Premium Formats | Aguaa',
+    title: 'Marriage Biodata Templates — Free & Print-Ready Formats | Aguaa',
     description:
-      'Browse official marriage biodata templates on Aguaa. Traditional royal gold, modern minimal, and elegant matrimonial formats for Hindu, Muslim, and North Indian families.',
+      'Browse Aguaa\'s collection of free, print-ready Indian marriage biodata templates. Choose from traditional, floral wedding, royal maharaja, and modern minimal designs.',
     canonical: 'https://myaguaa.in/templates',
     ogType: 'website',
     schema: 'templates',
@@ -137,6 +137,19 @@ export const PAGE_SEO = {
     breadcrumb: [
       { name: 'Home', url: 'https://myaguaa.in/' },
       { name: 'Biodata Templates', url: 'https://myaguaa.in/templates' },
+    ],
+  },
+  '/blog': {
+    title: 'Marriage Biodata Guides & Blog | Aguaa',
+    description:
+      'Read practical guides on writing respectful Indian marriage biodatas in English and Hindi, choosing family details, and preparing print-ready A4 PDFs.',
+    canonical: 'https://myaguaa.in/blog',
+    ogType: 'website',
+    schema: null,
+    noIndex: false,
+    breadcrumb: [
+      { name: 'Home', url: 'https://myaguaa.in/' },
+      { name: 'Blog & Guides', url: 'https://myaguaa.in/blog' },
     ],
   },
   '/gallery': {

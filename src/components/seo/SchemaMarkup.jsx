@@ -90,7 +90,9 @@ export function BreadcrumbSchema({ items }) {
 export function PersonProfileSchema({ biodata }) {
   if (!biodata?.personalInfo?.fullName) return null;
 
-  const { personalInfo = {}, educationInfo = {}, photoURL } = biodata;
+  const personalInfo = biodata.personalInfo && typeof biodata.personalInfo === 'object' ? biodata.personalInfo : {};
+  const educationInfo = biodata.educationInfo && typeof biodata.educationInfo === 'object' ? biodata.educationInfo : {};
+  const photoURL = biodata.photoURL || personalInfo.photoURL || '';
   const name = personalInfo.fullName;
   const age  = personalInfo.age || '';
   const city = personalInfo.city || personalInfo.presentAddress || '';

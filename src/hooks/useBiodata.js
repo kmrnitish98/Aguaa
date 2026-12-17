@@ -1,13 +1,5 @@
 import { useState, useCallback } from 'react';
-import {
-  apiGetPublicBiodatas,
-  apiGetBiodataById,
-  apiGetPrivateBiodata,
-  apiGetMyBiodatas,
-  apiCreateBiodata,
-  apiUpdateBiodata,
-  apiDeleteBiodata,
-} from '../api/client';
+import { getPublicBiodatas as apiGetPublicBiodatas, getBiodataById as apiGetBiodataById, getPrivateBiodata as apiGetPrivateBiodata, getMyBiodatas as apiGetMyBiodatas, createBiodata as apiCreateBiodata, updateBiodata as apiUpdateBiodata, deleteBiodata as apiDeleteBiodata } from '@/services/biodataService';
 
 export const useBiodata = () => {
   // Counter-based loading: stays true until ALL in-flight operations finish

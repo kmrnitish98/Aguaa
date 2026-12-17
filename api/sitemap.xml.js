@@ -3,8 +3,6 @@
 // BACKEND_URL must be set in Vercel environment variables dashboard.
 // This is a SERVER-SIDE runtime variable — NOT the Vite VITE_API_URL build-time variable.
 
-/* global process */
-
 export default async function handler(req, res) {
   try {
     const rawBackend =
@@ -170,6 +168,18 @@ export default async function handler(req, res) {
     <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://myaguaa.in/templates</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://myaguaa.in/blog</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://myaguaa.in/gallery</loc>

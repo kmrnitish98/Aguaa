@@ -1,3 +1,4 @@
+import { useAuth } from '../../hooks/useAuth';
 import { useId, useState } from 'react';
 import { Flower2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -5,8 +6,8 @@ import logo from '../../assets/aguaa-logo-r.webp';
 
 const sections = [
   ['Explore', [
-    ['/', 'Home'], ['/explore', 'Verified profiles'], ['/templates', 'Biodata templates'],
-    ['/gallery', 'Wedding gallery'], ['/pricing', 'Free & premium plans'], ['/about', 'About AGUAA'],
+    ['/', 'Home'], ['/explore', 'Explore profiles'], ['/templates', 'Biodata templates'],
+    ['/gallery', 'Wedding gallery'], ['/about', 'About AGUAA'],
   ]],
   ['Biodata guides', [
     ['/hindi-biodata-maker', 'Hindi biodata (हिंदी)'], ['/biodata-format-for-marriage', 'Marriage biodata formats'],
@@ -47,6 +48,7 @@ function FooterGroup({ heading, links }) {
 }
 
 export default function Footer() {
+  const { currentUser } = useAuth();
   return (
     <footer className="border-t border-[#654039] bg-[#210f14] text-[#f8eee2]" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
@@ -62,7 +64,7 @@ export default function Footer() {
             </Link>
             <p className="mt-4 max-w-xs text-[26px] font-semibold leading-tight text-[#f6e5ca]" style={serif}>Dil Se Rishta, Vishwas Se Shaadi.</p>
             <p className="mt-3 max-w-[30ch] text-[15px] leading-6 text-[#d6c3c6]">Create your marriage biodata in Hindi or English.</p>
-            <Link to="/create" className={`mt-5 inline-flex min-h-11 items-center rounded-lg border border-[#c4a168] px-5 text-sm font-semibold text-[#f3d99f] hover:bg-[#39232a] ${focus}`}>Create Biodata</Link>
+            <Link to={currentUser ? "/create" : "/signup?redirect=%2Fcreate"} className={`mt-5 inline-flex min-h-11 items-center rounded-lg border border-[#c4a168] px-5 text-sm font-semibold text-[#f3d99f] hover:bg-[#39232a] ${focus}`}>Create Biodata</Link>
           </div>
           <div className="grid content-start gap-x-5 md:grid-cols-3">
             {sections.map(([heading, links]) => <FooterGroup key={heading} heading={heading} links={links} />)}
