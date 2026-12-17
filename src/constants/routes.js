@@ -8,6 +8,7 @@ export const ROUTES = {
   TEMPLATES:        '/templates',
   GALLERY:          '/gallery',
   BLOG:             '/blog',
+  BLOG_DETAIL:      (slug) => `/blog/${slug}`,
   ABOUT:            '/about',
   PRICING:          '/pricing',
   PRIVACY:          '/privacy',
@@ -33,6 +34,10 @@ export const ROUTES = {
   // ── Protected ─────────────────────────────────────────────────
   DASHBOARD:        '/dashboard',
   CREATE:           '/create',
+  ADMIN_BLOGS:      '/admin/blogs',
+  ADMIN_BLOG_NEW:   '/admin/blogs/new',
+  ADMIN_BLOG_CATEGORIES: '/admin/blogs/categories',
+  ADMIN_BLOG_EDIT:  (id) => `/admin/blogs/${id}/edit`,
 
   // ── Dynamic (functions & bases) ────────────────────────────────
   PROFILE_BASE:     '/profile',

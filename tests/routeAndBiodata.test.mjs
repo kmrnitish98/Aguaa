@@ -20,6 +20,13 @@ import {
   formatDisplayDate,
   safeInitials,
 } from '../src/utils/safeData.js';
+import {
+  slugifyBlogTitle,
+  getCategoryLabel,
+  buildArticleToc,
+  optimizeCoverUrl,
+} from '../src/features/blog/utils/blogFormatter.js';
+import { analyzeReadingStats } from '../src/features/blog/utils/readingTime.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -157,4 +164,41 @@ test('internal link regression checker passes with zero dead routes', () => {
     encoding: 'utf8',
   });
   assert.match(out, /PASSED/);
+});
+
+test('blog routes, TOC extraction, slugifier, and bilingual reading stats work safely', () => {
+  assert.equal(ROUTES.BLOG, '/blog');
+  assert.equal(ROUTES.BLOG_DETAIL('marriage-biodata-format-for-boys'), '/blog/marriage-biodata-format-for-boys');
+  assert.equal(ROUTES.ADMIN_BLOGS, '/admin/blogs');
+  assert.equal(ROUTES.ADMIN_BLOG_EDIT('id99'), '/admin/blogs/id99/edit');
+
+  assert.equal(
+    slugifyBlogTitle('Marriage Biodata Format for Boys: Examples!'),
+    'marriage-biodata-format-for-boys-examples'
+  );
+  assert.equal(getCategoryLabel('biodata-guides', 'en'), 'Biodata Guides');
+  assert.equal(getCategoryLabel('biodata-guides', 'hi'), 'बायोडाटा गाइड');
+
+  const toc = buildArticleToc(
+    '<h2>Overview</h2><p>Body</p><h2>Overview</h2><h3>Checklist</h3><h2>परिचय</h2>'
+  );
+  assert.equal(toc.headings.length, 4);
+  assert.equal(toc.headings[0].id, 'overview');
+  assert.equal(toc.headings[1].id, 'overview-2');
+  assert.equal(toc.headings[2].level, 3);
+  assert.match(toc.headings[3].id, /^section-/);
+
+  assert.equal(optimizeCoverUrl(''), '/blog/hero-wedding.webp');
+  assert.equal(
+    optimizeCoverUrl('https://res.cloudinary.com/demo/image/upload/v1/sample.jpg', 800),
+    'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800,c_fill/v1/sample.jpg'
+  );
+
+  const enStats = analyzeReadingStats('<p>' + Array(250).fill('family').join(' ') + '</p>');
+  assert.equal(enStats.wordCount, 250);
+  assert.equal(enStats.readingTime, 2);
+
+  const hiStats = analyzeReadingStats('<p>शादी के बायोडाटा में सही जानकारी लिखना जरूरी है।</p>');
+  assert.ok(hiStats.wordCount >= 8);
+  assert.equal(hiStats.readingTime, 1);
 });

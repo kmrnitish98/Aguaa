@@ -52,6 +52,7 @@ const VerifyEmailPage        = lazy(() => import('@/features/auth/pages/VerifyEm
 const AboutPage              = lazy(() => import('@/features/support/pages/AboutPage'));
 const ContactPage            = lazy(() => import('@/features/support/pages/ContactPage'));
 const BlogPage               = lazy(() => import('@/features/blog/pages/BlogPage'));
+const BlogDetailPage         = lazy(() => import('@/features/blog/pages/BlogDetailPage'));
 const GalleryPage            = lazy(() => import('@/features/blog/pages/GalleryPage'));
 
 const PricingPage            = lazy(() => import('@/pages/legal/PricingPage'));
@@ -78,6 +79,9 @@ const AdminGalleryPage       = lazy(() => import('@/features/admin/pages/AdminGa
 const AdminMessagesPage      = lazy(() => import('@/features/admin/pages/AdminMessagesPage'));
 const AdminTemplatesPage     = lazy(() => import('@/features/admin/pages/AdminTemplatesPage'));
 const AdminSettingsPage      = lazy(() => import('@/features/admin/pages/AdminSettingsPage'));
+const AdminBlogsPage         = lazy(() => import('@/features/admin/blog/pages/AdminBlogsPage'));
+const CreateBlogPage         = lazy(() => import('@/features/admin/blog/pages/CreateBlogPage'));
+const EditBlogPage           = lazy(() => import('@/features/admin/blog/pages/EditBlogPage'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-[#0d0000]">
@@ -126,6 +130,7 @@ export default function AppRouter() {
             <Route path="/templates"                   element={<TemplatesPage />} />
             <Route path="/gallery"                     element={<GalleryPage />} />
             <Route path="/blog"                        element={<BlogPage />} />
+            <Route path="/blog/:slug"                  element={<BlogDetailPage />} />
             <Route path="/about"                       element={<AboutPage />} />
             <Route path="/pricing"                     element={<PricingPage />} />
             <Route path="/privacy"                     element={<PrivacyPage />} />
@@ -166,8 +171,12 @@ export default function AppRouter() {
               <Route path="biodatas"  element={<AdminBiodatasPage />} />
               <Route path="gallery"   element={<AdminGalleryPage />} />
               <Route path="messages"  element={<AdminMessagesPage />} />
-              <Route path="templates" element={<AdminTemplatesPage />} />
-              <Route path="settings"  element={<AdminSettingsPage />} />
+              <Route path="templates"        element={<AdminTemplatesPage />} />
+              <Route path="settings"         element={<AdminSettingsPage />} />
+              <Route path="blogs"            element={<AdminBlogsPage />} />
+              <Route path="blogs/new"        element={<CreateBlogPage />} />
+              <Route path="blogs/categories" element={<AdminBlogsPage initialTab="categories" />} />
+              <Route path="blogs/:id/edit"   element={<EditBlogPage />} />
             </Route>
 
             {/* ── 404 Catch-all ── */}

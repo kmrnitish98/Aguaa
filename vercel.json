@@ -24,6 +24,10 @@
     "api/og.js": {
       "includeFiles": "dist/index.html",
       "maxDuration": 10
+    },
+    "api/blog.js": {
+      "includeFiles": "dist/index.html",
+      "maxDuration": 10
     }
   },
 
@@ -119,6 +123,10 @@
     {
       "source": "/profile/:id",
       "destination": "/api/og.js?id=:id"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog.js?slug=:slug"
     },
     {
       "source": "/((?!api/).*)",

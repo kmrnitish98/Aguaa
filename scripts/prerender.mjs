@@ -268,14 +268,17 @@ const ROUTES_CONFIG = [
   },
   {
     path: 'blog',
-    title: 'Marriage Biodata Guides & Blog | Aguaa',
-    description: 'Practical guides on writing Indian marriage biodatas in English and Hindi, choosing family details, and preparing print-ready A4 PDFs.',
+    title: 'AGUAA Blog | Marriage Biodata Guides, Rishta & Wedding Tips',
+    description: 'Practical guides on marriage biodata formats for boys and girls, Hindi about-myself examples, arranged marriage questions, matrimonial safety, and Indian wedding checklists.',
     canonical: 'https://myaguaa.in/blog',
-    h1: 'Marriage Biodata Guides &amp; Articles',
+    h1: 'AGUAA Blog — Biodata, Rishtas &amp; Wedding Inspiration',
     content: `
-      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 30px;">
-        Step-by-step guidance for families writing Hindi, English, and traditional regional marriage biodatas.
+      <p style="font-size:18px; color:#e0d0b0; text-align:center; max-width:800px; margin:0 auto 24px;">
+        रिश्ता तय होने से लेकर शादी तक, हर कदम पर आपका साथ। Practical marriage biodata tips, matrimonial guidance and Indian wedding inspiration.
       </p>
+      <div style="text-align:center; margin-bottom:32px;">
+        <a href="/create" style="background:linear-gradient(135deg,#d4a017,#f0c040); color:#0f0a00; padding:12px 24px; text-decoration:none; font-weight:bold; border-radius:30px; display:inline-block;">Create Free Biodata</a>
+      </div>
     `,
   },
   {

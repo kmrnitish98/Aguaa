@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     const BACKEND_URL = rawBackend.replace(/\/+$/, '');
 
     let profileUrls = [];
+    let blogUrls = [];
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
 
     // Fetch public profile IDs from the backend if BACKEND_URL is configured.
@@ -111,6 +112,50 @@ export default async function handler(req, res) {
         }
       } catch (fetchErr) {
         console.warn('[Sitemap] Could not fetch profile IDs from backend:', fetchErr.message);
+      }
+
+      // Fetch published blog articles dynamically so drafts/archived posts are excluded automatically
+      try {
+        const blogRes = await fetch(`${BACKEND_URL}/api/blogs?limit=50&page=1`, {
+          signal: AbortSignal.timeout(4000),
+        });
+        if (blogRes.ok) {
+          const blogJson = await blogRes.json();
+          let allBlogs = Array.isArray(blogJson?.blogs) ? blogJson.blogs : [];
+          const totalBlogPages = blogJson?.pagination?.totalPages || 1;
+          if (totalBlogPages > 1) {
+            const extra = await Promise.all(
+              Array.from({ length: Math.min(totalBlogPages - 1, 10) }).map((_, i) =>
+                fetch(`${BACKEND_URL}/api/blogs?limit=50&page=${i + 2}`, {
+                  signal: AbortSignal.timeout(3500),
+                })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then((d) => (Array.isArray(d?.blogs) ? d.blogs : []))
+                  .catch(() => [])
+              )
+            );
+            extra.forEach((arr) => {
+              if (arr.length) allBlogs = allBlogs.concat(arr);
+            });
+          }
+
+          blogUrls = allBlogs
+            .filter((b) => b && b.slug)
+            .map((b) => {
+              const lastmod = (b.updatedAt || b.publishedAt)
+                ? new Date(b.updatedAt || b.publishedAt).toISOString().split('T')[0]
+                : today;
+              return `
+  <url>
+    <loc>https://myaguaa.in/blog/${encodeURIComponent(b.slug)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`;
+            });
+        }
+      } catch (blogErr) {
+        console.warn('[Sitemap] Could not fetch blog URLs from backend:', blogErr.message);
       }
     } else {
       console.warn('[Sitemap] BACKEND_URL is not set — profile URLs will be omitted from sitemap');
@@ -223,6 +268,9 @@ export default async function handler(req, res) {
     <changefreq>yearly</changefreq>
     <priority>0.30</priority>
   </url>
+
+  <!-- Dynamic published blog articles -->
+${blogUrls.join('')}
 
   <!-- Dynamic public profile pages -->
 ${profileUrls.join('')}

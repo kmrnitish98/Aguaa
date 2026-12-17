@@ -4,19 +4,30 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Users, FileText, Image, MessageSquare,
   Layout, Settings, LogOut, ChevronLeft, ChevronRight,
-  Menu, X, Shield, Sparkles,
+  Menu, X, Shield, Sparkles, BookOpen,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 /* ── Navigation items — each maps to an existing platform feature ── */
 const NAV_ITEMS = [
-  { to: '/admin',            icon: LayoutDashboard, label: 'Overview',    exact: true },
-  { to: '/admin/users',      icon: Users,           label: 'Users',       exact: false },
-  { to: '/admin/biodatas',   icon: FileText,        label: 'Biodatas',    exact: false },
-  { to: '/admin/gallery',    icon: Image,           label: 'Gallery',     exact: false },
-  { to: '/admin/messages',   icon: MessageSquare,   label: 'Messages',    exact: false },
-  { to: '/admin/templates',  icon: Layout,          label: 'Templates',   exact: false },
-  { to: '/admin/settings',   icon: Settings,        label: 'Settings',    exact: false },
+  { to: '/admin',            icon: LayoutDashboard, label: 'Overview',        exact: true },
+  { to: '/admin/users',      icon: Users,           label: 'Users',           exact: false },
+  { to: '/admin/biodatas',   icon: FileText,        label: 'Biodatas',        exact: false },
+  { to: '/admin/blogs',      icon: BookOpen,        label: 'Blog Management', exact: false },
+  { to: '/admin/gallery',    icon: Image,           label: 'Gallery',         exact: false },
+  { to: '/admin/messages',   icon: MessageSquare,   label: 'Messages',        exact: false },
+  { to: '/admin/templates',  icon: Layout,          label: 'Templates',       exact: false },
+  { to: '/admin/settings',   icon: Settings,        label: 'Settings',        exact: false },
+];
+
+const BLOG_SUBMENU = [
+  { to: '/admin/blogs',                label: 'All Articles' },
+  { to: '/admin/blogs/new',            label: 'Create Article' },
+  { to: '/admin/blogs/categories',     label: 'Categories' },
+  { to: '/admin/blogs?tab=draft',      label: 'Drafts' },
+  { to: '/admin/blogs?tab=scheduled',  label: 'Scheduled' },
+  { to: '/admin/blogs?tab=published',  label: 'Published' },
+  { to: '/admin/blogs?tab=archived',   label: 'Archived' },
 ];
 
 /* ── Gold ornament divider ── */
@@ -137,6 +148,24 @@ const AdminSidebarContent = ({
             </NavLink>
           ))}
         </div>
+
+        {/* Blog Management Quick Sub-links */}
+        {(!collapsed || isMobile) && (
+          <div className="mt-4 px-3 space-y-1">
+            <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-yellow-500/55">
+              Blog Management
+            </p>
+            {BLOG_SUBMENU.map((sub) => (
+              <NavLink
+                key={sub.to}
+                to={sub.to}
+                className="block px-3 py-1.5 rounded-lg text-xs text-amber-200/75 hover:text-yellow-300 hover:bg-yellow-900/15 transition-colors"
+              >
+                {sub.label}
+              </NavLink>
+            ))}
+          </div>
+        )}
       </nav>
 
       {/* ── User + Logout ── */}
