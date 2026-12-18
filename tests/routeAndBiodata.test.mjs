@@ -171,6 +171,7 @@ test('blog routes, TOC extraction, slugifier, and bilingual reading stats work s
   assert.equal(ROUTES.BLOG_DETAIL('marriage-biodata-format-for-boys'), '/blog/marriage-biodata-format-for-boys');
   assert.equal(ROUTES.ADMIN_BLOGS, '/admin/blogs');
   assert.equal(ROUTES.ADMIN_BLOG_EDIT('id99'), '/admin/blogs/id99/edit');
+  assert.equal(ROUTES.ADMIN_REVIEWS, '/admin/reviews');
 
   assert.equal(
     slugifyBlogTitle('Marriage Biodata Format for Boys: Examples!'),

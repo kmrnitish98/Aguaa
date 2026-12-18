@@ -1,23 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Users, FileText, Image, MessageSquare,
   Layout, Settings, LogOut, ChevronLeft, ChevronRight,
-  Menu, X, Shield, Sparkles, BookOpen,
+  Menu, X, Shield, Sparkles, BookOpen, Star,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { adminGetReviewStats } from '@/services/reviewService';
 
 /* ── Navigation items — each maps to an existing platform feature ── */
 const NAV_ITEMS = [
   { to: '/admin',            icon: LayoutDashboard, label: 'Overview',        exact: true },
   { to: '/admin/users',      icon: Users,           label: 'Users',           exact: false },
   { to: '/admin/biodatas',   icon: FileText,        label: 'Biodatas',        exact: false },
+  { to: '/admin/reviews',    icon: Star,            label: 'Reviews',         exact: false, badgeKey: 'pendingReviews' },
   { to: '/admin/blogs',      icon: BookOpen,        label: 'Blog Management', exact: false },
   { to: '/admin/gallery',    icon: Image,           label: 'Gallery',         exact: false },
   { to: '/admin/messages',   icon: MessageSquare,   label: 'Messages',        exact: false },
   { to: '/admin/templates',  icon: Layout,          label: 'Templates',       exact: false },
   { to: '/admin/settings',   icon: Settings,        label: 'Settings',        exact: false },
+];
+
+const REVIEWS_SUBMENU = [
+  { to: '/admin/reviews',                 label: 'All Reviews' },
+  { to: '/admin/reviews?status=pending',  label: 'Pending Reviews' },
+  { to: '/admin/reviews?status=approved', label: 'Approved Reviews' },
+  { to: '/admin/reviews?status=rejected', label: 'Rejected Reviews' },
+  { to: '/admin/reviews?status=featured', label: 'Featured Reviews' },
 ];
 
 const BLOG_SUBMENU = [
@@ -44,6 +54,7 @@ const AdminSidebarContent = ({
   collapsed,
   currentUser,
   onLogout,
+  pendingReviewsCount = 0,
 }) => (
     <aside
       className="flex flex-col h-full"
@@ -96,7 +107,7 @@ const AdminSidebarContent = ({
       <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden scrollbar-hidden">
         <GoldDivider />
         <div className="mt-2 px-2 space-y-0.5">
-          {NAV_ITEMS.map(({ to, icon: Icon, label, exact }) => (
+          {NAV_ITEMS.map(({ to, icon: Icon, label, exact, badgeKey }) => (
             <NavLink
               key={to}
               to={to}
@@ -136,18 +147,50 @@ const AdminSidebarContent = ({
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -10 }}
                         transition={{ duration: 0.15 }}
-                        className="text-sm font-medium whitespace-nowrap"
+                        className="text-sm font-medium whitespace-nowrap flex-1"
                         style={{ color: active ? '#f0c040' : 'rgba(168,144,96,0.8)' }}
                       >
                         {label}
                       </motion.span>
                     )}
                   </AnimatePresence>
+
+                  {badgeKey === 'pendingReviews' && pendingReviewsCount > 0 && (
+                    <span
+                      aria-label={`${pendingReviewsCount} pending reviews`}
+                      className="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#220710] text-[10px] font-bold leading-none"
+                    >
+                      {pendingReviewsCount}
+                    </span>
+                  )}
                 </motion.div>
               )}
             </NavLink>
           ))}
         </div>
+
+        {/* Reviews Sub-links */}
+        {(!collapsed || isMobile) && (
+          <div className="mt-4 px-3 space-y-1">
+            <p className="px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-yellow-500/55">
+              Reviews
+            </p>
+            {REVIEWS_SUBMENU.map((sub) => (
+              <NavLink
+                key={sub.to}
+                to={sub.to}
+                className="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-amber-200/75 hover:text-yellow-300 hover:bg-yellow-900/15 transition-colors"
+              >
+                <span>{sub.label}</span>
+                {sub.to.endsWith('status=pending') && pendingReviewsCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold">
+                    {pendingReviewsCount}
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        )}
 
         {/* Blog Management Quick Sub-links */}
         {(!collapsed || isMobile) && (
@@ -226,8 +269,29 @@ const AdminLayout = () => {
   const location = useLocation();
   const [collapsed, setCollapsed]   = useState(false);
   const [openedPath, setOpenedPath] = useState(null);
+  const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
   const mobileOpen = openedPath === location.pathname;
   const setMobileOpen = (val) => setOpenedPath(val ? location.pathname : null);
+
+  useEffect(() => {
+    let active = true;
+    const loadCount = () => {
+      adminGetReviewStats()
+        .then((res) => {
+          if (active && typeof res?.stats?.pending === 'number') {
+            setPendingReviewsCount(res.stats.pending);
+          }
+        })
+        .catch(() => {});
+    };
+
+    queueMicrotask(loadCount);
+    window.addEventListener('aguaa:reviews-changed', loadCount);
+    return () => {
+      active = false;
+      window.removeEventListener('aguaa:reviews-changed', loadCount);
+    };
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -243,6 +307,7 @@ const AdminLayout = () => {
           collapsed={collapsed}
           currentUser={currentUser}
           onLogout={handleLogout}
+          pendingReviewsCount={pendingReviewsCount}
         />
         {/* Collapse toggle */}
         <button
@@ -291,6 +356,7 @@ const AdminLayout = () => {
               collapsed={collapsed}
               currentUser={currentUser}
               onLogout={handleLogout}
+              pendingReviewsCount={pendingReviewsCount}
             />
             <button
               onClick={() => setMobileOpen(false)}

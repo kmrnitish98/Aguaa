@@ -32,6 +32,11 @@ export const QUERY_KEYS = {
     detail:  (id)           => ['biodata', 'detail', id],
     private: (id)           => ['biodata', 'private', id],
   },
+  // ── Reviews ─────────────────────────────────────────────────────────────
+  reviews: {
+    all:     ['reviews'],
+    public:  () => ['reviews', 'public'],
+  },
 };
 
 export default QUERY_KEYS;

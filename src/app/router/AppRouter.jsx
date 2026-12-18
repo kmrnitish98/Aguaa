@@ -82,6 +82,7 @@ const AdminSettingsPage      = lazy(() => import('@/features/admin/pages/AdminSe
 const AdminBlogsPage         = lazy(() => import('@/features/admin/blog/pages/AdminBlogsPage'));
 const CreateBlogPage         = lazy(() => import('@/features/admin/blog/pages/CreateBlogPage'));
 const EditBlogPage           = lazy(() => import('@/features/admin/blog/pages/EditBlogPage'));
+const AdminReviewsPage       = lazy(() => import('@/features/admin/reviews/pages/AdminReviewsPage'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex flex-col items-center justify-center bg-[#0d0000]">
@@ -177,6 +178,7 @@ export default function AppRouter() {
               <Route path="blogs/new"        element={<CreateBlogPage />} />
               <Route path="blogs/categories" element={<AdminBlogsPage initialTab="categories" />} />
               <Route path="blogs/:id/edit"   element={<EditBlogPage />} />
+              <Route path="reviews"          element={<AdminReviewsPage />} />
             </Route>
 
             {/* ── 404 Catch-all ── */}

@@ -62,7 +62,7 @@ const retryDelay = (attempt) =>
 // ── Endpoint-specific timeout overrides ─────────────────────────────────────
 // Some endpoints (e.g. forgot-password) involve sending email on the backend
 // and can be slow, especially on free-tier hosting with cold starts.
-const SLOW_ENDPOINTS = ['/auth/forgot-password', '/auth/reset-password', '/auth/signup'];
+const SLOW_ENDPOINTS = ['/auth/forgot-password', '/auth/reset-password', '/auth/signup', '/trust/code', '/trust/submit'];
 const getTimeoutForEndpoint = (endpoint) =>
   SLOW_ENDPOINTS.some((ep) => endpoint.startsWith(ep))
     ? TIMEOUTS.API_REQUEST_MS * 2   // 30 s for slow endpoints

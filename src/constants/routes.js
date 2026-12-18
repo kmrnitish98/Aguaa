@@ -38,6 +38,7 @@ export const ROUTES = {
   ADMIN_BLOG_NEW:   '/admin/blogs/new',
   ADMIN_BLOG_CATEGORIES: '/admin/blogs/categories',
   ADMIN_BLOG_EDIT:  (id) => `/admin/blogs/${id}/edit`,
+  ADMIN_REVIEWS:    '/admin/reviews',
 
   // ── Dynamic (functions & bases) ────────────────────────────────
   PROFILE_BASE:     '/profile',
